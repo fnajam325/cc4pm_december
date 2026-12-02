@@ -23,6 +23,20 @@ Module 6 this file is a prompt library built from your own questions.
 
 ### 1.
 
+going back to my onboarding plan, instead of just taking what exists in the repo and building from here, i want you to interview me until you are 95% confident on what im trying to acheive.
+
 ### 2.
 
+go
+
 ### 3.
+
+push it
+
+### 4.
+
+write the claude.md file and share it with me
+
+### 5.
+
+share with me all the prompts since the beginning of the interview
