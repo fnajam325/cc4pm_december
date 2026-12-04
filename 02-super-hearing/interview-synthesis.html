@@ -1,0 +1,1547 @@
+<title>Dispatch Interview Synthesis</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: one reading column. Bottom line first, then a findings board (one row per finding, one column per kind of source), open questions, quotes by finding, and an appendix. */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --fg: #16202b;
+  --muted: #5a6877;
+  --line: #dde2e8;
+  --accent: #1f5f8b;
+  --accent-soft: #e3eef6;
+  --high: #1d7a4f;
+  --medium: #9a6a00;
+  --low: #a33a3a;
+  --s-lost: #257de0;
+  --s-quiet: #f47230;
+  --s-filters: #00b894;
+  --s-other: #c5ccd4;
+  --band: #eef3f8;
+  --s-prox: #6a4ce2;
+  --s-score: #f2a600;
+  --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f151c;
+    --surface: #17202a;
+    --fg: #e6ebf0;
+    --muted: #98a5b3;
+    --line: #2a3643;
+    --accent: #6fb2dd;
+    --accent-soft: #1c2f3f;
+    --high: #5fc596;
+    --medium: #e0b04a;
+    --low: #e48a8a;
+    --s-lost: #338ced;
+    --s-quiet: #e76624;
+    --s-filters: #00a888;
+    --s-other: #4a5866;
+    --band: #1d2935;
+    --s-prox: #9887ef;
+    --s-score: #d28e05;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f151c;
+  --surface: #17202a;
+  --fg: #e6ebf0;
+  --muted: #98a5b3;
+  --line: #2a3643;
+  --accent: #6fb2dd;
+  --accent-soft: #1c2f3f;
+  --high: #5fc596;
+  --medium: #e0b04a;
+  --low: #e48a8a;
+  --s-lost: #338ced;
+  --s-quiet: #e76624;
+  --s-filters: #00a888;
+  --s-other: #4a5866;
+  --band: #1d2935;
+  --s-prox: #9887ef;
+  --s-score: #d28e05;
+  color-scheme: dark;
+}
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.55;
+  padding-block: 32px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(28px, 5vw, 40px); line-height: 1.1; font-weight: 700; }
+h2 { font-size: 22px; font-weight: 700; }
+h3 { font-size: 17px; line-height: 1.3; font-weight: 700; }
+p { margin: 0; }
+.eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); font-weight: 600; }
+.sub { color: var(--muted); max-width: 68ch; }
+header { display: flex; flex-direction: column; gap: 10px; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: 13px; color: var(--muted); }
+.meta b { color: var(--fg); font-weight: 600; }
+section { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+
+.bottom { background: var(--accent-soft); border: 1px solid var(--line); border-radius: 10px; padding: 20px 22px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.bottom > div { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.bottom .eyebrow { color: var(--accent); }
+.bottom p { font-family: var(--font-display); font-weight: 500; font-size: 16px; line-height: 1.4; }
+
+.scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 10px 14px; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; background: var(--bg); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num, th.num { text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.group td { background: var(--bg); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; padding-block: 7px; }
+.fid { font-family: var(--font-display); font-weight: 700; color: var(--accent); margin-right: 8px; }
+.findcell { min-width: 260px; font-weight: 500; }
+.sowhat { min-width: 220px; }
+.conf { display: inline-block; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; border: 1px solid currentColor; }
+.conf.High { color: var(--high); }
+.conf.Medium { color: var(--medium); }
+.conf.Low { color: var(--low); }
+.conf.Context { color: var(--muted); }
+.nil { color: var(--muted); }
+
+.oq { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.card .needs { font-size: 13px; color: var(--muted); }
+
+details.finding { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+details.finding > summary { cursor: pointer; padding: 14px 18px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; list-style: none; }
+details.finding > summary::-webkit-details-marker { display: none; }
+details.finding > summary::before { content: "▸"; color: var(--muted); width: 1em; }
+details.finding[open] > summary::before { content: "▾"; }
+details.finding > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 10px; }
+.fbody { padding: 0 18px 18px; display: flex; flex-direction: column; gap: 12px; }
+.fnotes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 14px; }
+.fnotes div { min-width: 0; }
+.fnotes b { display: block; font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); margin-bottom: 2px; }
+blockquote { margin: 0; padding: 2px 0 2px 14px; border-left: 3px solid var(--accent); }
+blockquote p { font-style: italic; max-width: 68ch; }
+blockquote cite { display: block; margin-top: 2px; font-style: normal; font-size: 13px; color: var(--muted); }
+
+.viz { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 16px 10px; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.viz h3 { font-size: 16px; }
+.viz .note { font-size: 13px; color: var(--muted); max-width: 72ch; }
+.vizwrap { position: relative; overflow-x: auto; }
+.vizwrap svg { display: block; }
+.vizwrap text { font-family: var(--font-body); font-size: 11px; fill: var(--muted); font-variant-numeric: tabular-nums; }
+.vizwrap .rowlabel { fill: var(--fg); font-size: 12px; }
+.vizwrap .anno { fill: var(--fg); font-size: 11px; font-weight: 600; }
+.vizwrap .grid { stroke: var(--line); stroke-width: 1; }
+.vizwrap .base { stroke: var(--muted); stroke-width: 1; opacity: 0.6; }
+.vizwrap .release { stroke: var(--fg); stroke-width: 1.5; }
+.vizwrap .iband { fill: var(--band); }
+.m-L { fill: var(--s-lost); }
+.m-Q { fill: var(--s-quiet); }
+.m-F { fill: var(--s-filters); }
+.m-O { fill: var(--s-other); }
+.dot { stroke: var(--surface); stroke-width: 2; }
+.diamond { stroke: var(--surface); stroke-width: 2; }
+.diamond.busy { fill: var(--surface); stroke: var(--fg); stroke-width: 1.5; }
+.range { opacity: 0.35; }
+.range.m-B { fill: var(--muted); }
+.legend svg { vertical-align: -2px; margin-right: 6px; }
+.line-L { stroke: var(--s-lost); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.heatcell { fill: var(--accent); }
+.m-T { fill: var(--s-other); }
+.m-D { fill: var(--muted); }
+.m-M { fill: var(--s-lost); }
+.score-line { stroke: var(--fg); stroke-width: 2; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.why { display: flex; flex-direction: column; gap: 6px; font-size: 14px; background: var(--bg); border-radius: 8px; padding: 10px 14px; max-width: 80ch; }
+.multiples { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.mcard { border: 1px solid var(--line); border-radius: 8px; padding: 10px 10px 6px; display: flex; flex-direction: column; gap: 2px; min-width: 0; position: relative; }
+.mcard h4 { margin: 0; font-family: var(--font-display); font-size: 14px; }
+.mcard .msum { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.mcard svg { display: block; overflow: visible; }
+.mcard text { font-family: var(--font-body); font-size: 10px; fill: var(--muted); }
+.m-P { fill: var(--s-prox); }
+.m-S { fill: var(--s-score); }
+.faded { opacity: 0.5; }
+.rank-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 10px; }
+@media (max-width: 520px) { .rank-grid { grid-template-columns: 1fr; } }
+.mcard .local { fill: var(--fg); font-weight: 600; }
+.mcard .rowname { fill: var(--fg); font-size: 11px; }
+.mcard .anno { fill: var(--fg); font-weight: 600; }
+.mcard .grid { stroke: var(--line); stroke-width: 1; }
+.mcard .base { stroke: var(--muted); stroke-width: 1; opacity: 0.6; }
+.mcard .release { stroke: var(--fg); stroke-width: 1.5; opacity: 0.7; }
+.hit { fill: transparent; cursor: default; }
+.hit:focus { outline: none; }
+.hit:focus-visible { stroke: var(--accent); stroke-width: 2; }
+.hide-other .m-O, .hide-other .dot.m-O { display: none; }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 13px; color: var(--fg); }
+.legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.legend label { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); cursor: pointer; text-transform: none; letter-spacing: 0; font-weight: 400; font-size: 13px; }
+.tip { position: absolute; pointer-events: none; background: var(--fg); color: var(--bg); font-size: 12px; line-height: 1.4; padding: 6px 9px; border-radius: 6px; max-width: 260px; z-index: 5; }
+.tip b { font-weight: 600; }
+.daytable { max-height: 320px; overflow: auto; }
+
+.appendix-head { display: flex; flex-direction: column; gap: 4px; padding-top: 24px; border-top: 2px solid var(--line); }
+.rule li { margin-bottom: 4px; }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.filters label { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 600; }
+.chip { font: inherit; font-size: 13px; padding: 4px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.chip:hover { border-color: var(--accent); }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.chip:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+select { font: inherit; font-size: 13px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
+.count { font-size: 13px; color: var(--muted); }
+.quote { font-style: italic; min-width: 280px; }
+.src { white-space: nowrap; font-weight: 600; }
+.steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
+footer { font-size: 13px; color: var(--muted); }
+
+@media (max-width: 720px) {
+  .bottom { grid-template-columns: 1fr; }
+  .fnotes { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chip { transition: background 0.15s, border-color 0.15s; }
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Rook Dispatch · Research synthesis</span>
+    <h1>Missed callouts after Release 4.2</h1>
+    <p class="sub" id="basis"></p>
+    <div class="meta" id="meta"></div>
+  </header>
+
+  <section id="bottom-line">
+    <div class="bottom">
+      <div><span class="eyebrow">What we believe</span><p>Missed pings jumped from 1–3% to 21.5% on release and are still 13%. Four responders who missed heavily that week have since been pushed out: from 11–14 pings a week to almost none, even in their own areas.</p></div>
+      <div><span class="eyebrow">How sure we are</span><p>Sure of what happened: the ping data measures it. Not sure why. The data has no answer times or ranking scores, so the link to the 60-second wait and the scoring is inference.</p></div>
+      <div><span class="eyebrow">What to do next</span><p>Ask engineering for answer times and the four's acceptance scores, and take this to the staff engineer. Don't read the recovering acceptance rate as a fix. Any change must not bring back July's far-away pings.</p></div>
+    </div>
+  </section>
+
+  <section id="story">
+    <h2>How the story changed with each source</h2>
+    <div class="oq">
+      <div class="card">
+        <span class="eyebrow">Interviews only</span>
+        <p>A few handlers feel callouts vanish faster than they used to, and some responders seem quiet. No dates, no scale, nothing to rule out a soft August.</p>
+      </div>
+      <div class="card">
+        <span class="eyebrow">+ Support tickets</span>
+        <p>Two separate problems tied to the release. Lost callouts start on release day across 11 of 12 handlers. Quiet phones start five days later, from four handlers.</p>
+      </div>
+      <div class="card">
+        <span class="eyebrow">+ Ping data</span>
+        <p>One chain, not two problems. Missed pings jumped for everyone, and the four who missed most in release week were then almost cut off, even in their own areas. Tickets named the wrong four: the hardest hit, Vesper and Meteor Mite, appear only in the interviews.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="over-time">
+    <h2>Tickets over time</h2>
+    <p class="sub">All 155 support tickets, 29 Jun to 7 Sep 2026, against the release and the interview dates. Groups come from subject lines, so they are approximate. Hover a column or a dot for detail.</p>
+    <div class="legend" id="legend">
+      <span><span class="sw" style="background:var(--s-lost)"></span>Lost callout</span>
+      <span><span class="sw" style="background:var(--s-quiet)"></span>Quiet phone</span>
+      <span><span class="sw" style="background:var(--s-filters)"></span>Filters</span>
+      <span><span class="sw" style="background:var(--s-other)"></span>Everything else</span>
+      <span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1L13 7L7 13L1 7Z" style="fill:var(--muted)"/></svg>Raised in an interview</span>
+      <span><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M7 1.5L12.5 7L7 12.5L1.5 7Z" style="fill:var(--surface);stroke:var(--fg);stroke-width:1.5"/></svg>Busy (interview only)</span>
+      <span><span class="sw" style="width:22px;background:var(--muted);opacity:.4;border-radius:4px"></span>When the handler says it happened</span>
+      <label for="hide-other"><input type="checkbox" id="hide-other"> Hide everything else</label>
+    </div>
+
+    <div class="viz">
+      <h3>How many tickets came in each day</h3>
+      <p class="note">Lost-callout tickets begin on release day. Quiet-phone tickets begin five days later and keep coming.</p>
+      <div class="vizwrap" id="daily"></div>
+    </div>
+
+    <div class="viz">
+      <h3>Who filed what, and when</h3>
+      <p class="note">One row per responder, one dot per ticket. Quiet-phone tickets come from four responders only. Lost-callout tickets are spread across almost everyone. Diamonds show what each interviewed handler raised, placed on the interview date and coloured by group. Faint bars show when the handler says it happened.</p>
+      <div class="vizwrap" id="lanes"></div>
+    </div>
+
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Week of</th><th class="num">Lost callout</th><th class="num">Quiet phone</th><th class="num">Filters</th><th class="num">Everything else</th><th class="num">Total</th></tr></thead>
+        <tbody id="volume-rows"></tbody>
+      </table>
+    </div>
+    <details>
+      <summary class="count">Daily counts as a table</summary>
+      <div class="scroll daytable">
+        <table>
+          <thead><tr><th>Date</th><th class="num">Lost callout</th><th class="num">Quiet phone</th><th class="num">Filters</th><th class="num">Everything else</th><th class="num">Total</th></tr></thead>
+          <tbody id="day-rows"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section id="pings">
+    <h2>What the ping data shows</h2>
+    <p class="sub">All 1,696 pings and 1,319 callouts, 29 Jun to 6 Sep 2026, from the pings and callouts tables. Weeks start on Monday, so the week of 10 Aug includes two days before the release.</p>
+
+    <div class="viz">
+      <h3>Share of pings missed each week</h3>
+      <p class="note">A missed ping is one nobody answered before the ping wait ran out. It was 1–3% a week, jumped to 21.5% in release week and is still several times the old level.</p>
+      <div class="vizwrap" id="missed"></div>
+    </div>
+
+    <div class="viz">
+      <h3>Pings per responder per week</h3>
+      <p class="note">Darker means more pings. Four responders went from 11–14 a week to almost none, while The Gale, Nightwell, Stormwrack and others picked up the slack. The numbers on the right compare the week of 3 Aug with the week of 31 Aug.</p>
+      <div class="vizwrap" id="heat"></div>
+    </div>
+
+    <div class="viz">
+      <h3>What happened to each responder's score, and why</h3>
+      <p class="note">Each card is one responder. The bars are their pings each week, split into taken, turned down and missed. The line below is their recent-acceptance score, rebuilt from those pings with the rules in the routing code. Hover a week to see the arithmetic.</p>
+      <div class="why">
+        <p><b>How the score works</b> (<code>history.py</code>, <code>config.py</code>): +0.08 for each ping taken, −0.12 for each ping turned down or missed, kept between 0 and 1, and never reset. Since 4.2 it counts for 25% of a responder's rank, against 60% for how close they are.</p>
+        <p><b>Why that matters:</b> a score that falls from 1.0 to 0 costs 0.25 points of rank, as much as being about 19 minutes further from the job. So once a responder's score hits zero, someone 19 minutes further away with a full score is asked first, even in the responder's own area.</p>
+      </div>
+      <div class="legend">
+        <span><span class="sw" style="background:var(--s-other)"></span>Taken (+0.08)</span>
+        <span><span class="sw" style="background:var(--muted)"></span>Turned down (−0.12)</span>
+        <span><span class="sw" style="background:var(--s-lost)"></span>Missed (−0.12)</span>
+        <span><svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><path d="M1 5H21" style="stroke:var(--fg);stroke-width:2"/></svg>Score, 0 to 1</span>
+      </div>
+      <div class="multiples" id="scores"></div>
+      <p class="note">This is a reconstruction, not Rook's stored score, which isn't in the data. It starts every responder at the neutral 0.5 on 29 Jun. With acceptance around 77%, every score had reached about 1.0 by early August, so the starting point doesn't affect what happens after the release.</p>
+    </div>
+
+    <div class="viz">
+      <h3>Why the local responder stopped being asked first</h3>
+      <p class="note">For four areas, each responder's ranking points for a callout there: proximity (from the system's travel-time estimate) and score. The paler bar is early August under the old weights. The solid bar is late August under the new weights. On the right, how often each was actually asked first: before 12 Aug, then from 24 Aug.</p>
+      <div class="legend">
+        <span><span class="sw" style="background:var(--s-prox)"></span>Proximity points</span>
+        <span><span class="sw" style="background:var(--s-score)"></span>Score points</span>
+        <span><span class="sw" style="background:var(--muted);opacity:.5"></span>Pale: early Aug, old weights (proximity 0.45, score 0.40)</span>
+        <span><span class="sw" style="background:var(--muted)"></span>Solid: late Aug, new weights (proximity 0.60, score 0.25)</span>
+      </div>
+      <div class="rank-grid" id="rank"></div>
+      <p class="note">In every area the local responder led under the old weights (in Eastgate, level with The Gale, who also lives there) and falls below every rival once their score hits zero. Proximity points go up for everyone under the new weights. The local responder falls because their score points disappear. Among the rivals, the model doesn't always pick the one who was actually asked most, because it leaves out capability match (15% of rank, not recorded in the callouts data) and who was available at the time. Scores are the reconstruction above. Hover a bar for the arithmetic.</p>
+    </div>
+
+    <details>
+      <summary class="count">Ping data as tables</summary>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Week of</th><th class="num">Callouts</th><th class="num">Pings</th><th class="num">Taken</th><th class="num">Turned down</th><th class="num">Missed</th><th class="num">Missed %</th><th class="num">Nobody took it</th></tr></thead>
+          <tbody id="pingweek-rows"></tbody>
+        </table>
+      </div>
+      <div class="scroll" style="margin-top:12px">
+        <table>
+          <thead id="respweek-head"></thead>
+          <tbody id="respweek-rows"></tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <section id="board">
+    <h2>Findings board</h2>
+    <p class="sub">One row per finding. Evidence columns show how many sources of each kind support it, and confidence follows the rule in the appendix. Open a finding below for the quotes.</p>
+    <div class="scroll">
+      <table>
+        <thead id="board-head"></thead>
+        <tbody id="board-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="questions">
+    <h2>Open questions</h2>
+    <p class="sub">What these sources can't answer, and what would.</p>
+    <div class="oq" id="oq"></div>
+  </section>
+
+  <section id="timing">
+    <h2>Timeline</h2>
+    <p class="sub">Dated events from both sources, in order. Ticket dates are filing dates. Interview dates are approximate and come from the handlers' own wording.</p>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>When</th><th>What</th><th>Source</th><th>Evidence</th></tr></thead>
+        <tbody id="timing-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="by-finding">
+    <h2>Evidence by finding</h2>
+    <div id="findings"></div>
+  </section>
+
+  <div class="appendix-head">
+    <span class="eyebrow">Appendix</span>
+    <h2>Rules, sources and the full log</h2>
+  </div>
+
+  <section id="rule">
+    <h2>How confidence is set</h2>
+    <ul class="steps rule">
+      <li><b>High:</b> measured directly in the ping data, or two or more kinds of source agree and one of them is quantitative (counts, rates or dates).</li>
+      <li><b>Medium:</b> three or more separate sources, or two that both raised it on their own initiative.</li>
+      <li><b>Low:</b> anything else, including one source only or two where one was prompted by the interviewer.</li>
+      <li><b>Context:</b> what works, what handlers do about the problems, and how the problems land. These describe how handlers work and feel. They are not claims, so they carry no rating.</li>
+    </ul>
+    <p class="sub">Tickets count as quantitative because they are dated and countable, but they count complaints, not pings. The ping data records what actually happened to every ping, so a finding it measures is High on its own. It still can't say why: it has no answer times and no ranking scores.</p>
+    <p class="sub">The board works this out from the evidence log, so adding rows to the log updates counts, tiers and confidence.</p>
+  </section>
+
+  <section id="sources">
+    <h2>Source register</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>ID</th><th>Kind</th><th>Source</th><th>Role</th><th>Date</th><th>Detail</th></tr></thead>
+        <tbody id="source-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="evidence">
+    <h2>Evidence log</h2>
+    <p class="sub">One row per observation, with quotes verbatim from the interview transcript excerpts and ticket text. The log holds the tickets that carry each finding, not all 155.</p>
+    <div class="filters">
+      <label for="src-filter">Source</label>
+      <select id="src-filter"></select>
+      <label>Finding</label>
+      <span id="finding-chips" class="filters"></span>
+      <span class="count" id="ev-count" aria-live="polite"></span>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>ID</th><th>Source</th><th>Finding</th><th>What was said</th><th>Quote</th><th>Prompted?</th><th>When</th></tr></thead>
+        <tbody id="ev-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="gaps">
+    <h2>Gaps in the evidence</h2>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Gap</th><th>Why it matters</th></tr></thead>
+        <tbody>
+          <tr><td>No responders heard directly</td><td>Every account is a handler's. Tickets quote responders, but through their handlers.</td></tr>
+          <tr><td>No answer times</td><td>The ping data records outcomes, not how long a responder took. We can't test the 60-second wait directly.</td></tr>
+          <tr><td>No ranking scores</td><td>We see who was asked first, not the scores that put them there.</td></tr>
+          <tr><td>Only handlers who write in</td><td>Twelve handlers filed tickets. The ping data shows Vesper and Meteor Mite were hit hardest, and neither handler filed one.</td></tr>
+          <tr><td>Ticket groups come from subject lines</td><td>I read 67 of the 155 tickets in full. Counts per group are approximate.</td></tr>
+          <tr><td>No cause</td><td>Neither source explains why callouts vanish or why four responders went quiet.</td></tr>
+          <tr><td>Interviews scoped to the console redesign</td><td>Callout-loss and workload topics came up mostly through probing or on handlers' own initiative.</td></tr>
+          <tr><td>Excerpts, not full transcripts</td><td>Other relevant remarks may be in the omitted parts of the interviews.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="add-source">
+    <h2>Adding a source</h2>
+    <ol class="steps">
+      <li>Add a row to <code>SOURCES</code> in the page's data block. If it is a new kind (tickets, metrics), add the kind to <code>KINDS</code> and mark it quantitative where it holds counts or dates.</li>
+      <li>Add its observations to <code>EVIDENCE</code>, each tagged with a finding ID.</li>
+      <li>Add new findings to <code>FINDINGS</code> if the source raises something new.</li>
+      <li>Update <code>QUESTIONS</code> and the gaps table for anything the source answers.</li>
+    </ol>
+    <p class="sub">The board gains a column for the new kind, and counts, tiers and confidence recompute.</p>
+  </section>
+
+  <footer>Sources: rook-wiki, Research &gt; Customer interviews (four pages, transcript excerpts), and rook-database tables support_tickets, pings, callouts, responders and travel_times (29 Jun to 7 Sep 2026). Rook Industries is a fictional teaching scenario.</footer>
+</div>
+
+<script id="data">
+var DATA = {
+  basis: "Four handler interviews from September 2026, 155 support tickets filed by 12 handlers, and the ping records for all 16 responders, 29 June to 7 September 2026. The interviews and tickets are largely independent: only Mr. Ambrose appears in both. No responder was heard directly.",
+  meta: [["Interviews", "4, 2–5 Sep 2026"], ["Tickets", "155"], ["Pings", "1,696 across 1,319 callouts"], ["Release 4.2", "12 Aug 2026"]],
+
+  KINDS: [
+    { id: "interview", label: "Interviews", quant: false },
+    { id: "tickets", label: "Tickets", quant: true },
+    { id: "pings", label: "Ping data", quant: true, direct: true }
+  ],
+
+  // Which group each finding sits in on the board
+  AREAS: ["Callouts: who gets pinged and whether they can answer", "Console and alerts", "Context: how handlers work and what they do about it", "Out of scope"],
+  AREA_OF: { F1: 0, F3: 0, F15: 0, F16: 0, F11: 0, F17: 0, F18: 0, F2: 1, F4: 1, F5: 1, F6: 1, F7: 1, F12: 1, F13: 1, F14: 1, F8: 2, F9: 2, F10: 2, X1: 3 },
+
+  // Every ticket: [number, date (MM-DD, 2026), responder, group, subject]. Groups: L lost callout, Q quiet phone, F filters, O everything else.
+  TICKETS: [[3001,"06-29","The Longcast","O","Equipment catalog search"],[3002,"06-30","Sgt. Falkirk","O","Coverage view does not print well"],[3003,"07-01","The Drift","O","Notes field cuts off"],[3004,"07-02","The Undertow","O","Spare mask on back order"],[3005,"07-04","Stormwrack","O","Ring road ping"],[3006,"07-04","Corporal Ashgrove","F","Please save my filter settings"],[3007,"07-05","Farlight","O","Bulk callout — how does it work?"],[3008,"07-06","The Longcast","O","Repeated notification"],[3009,"07-06","Ironvale","O","Handler handover notes"],[3010,"07-07","Stormwrack","O","Map in the incident view is out of date"],[3011,"07-08","Halfmoon","O","Training for a new handler"],[3012,"07-09","Ironvale","O","Pings overnight"],[3013,"07-10","Nightwell","O","Boot resole taking too long"],[3014,"07-11","Stormwrack","O","Television mast job"],[3015,"07-11","Cindermark","F","Filters reset every time I open the console"],[3016,"07-13","The Longcast","O","Text on status badges is too small"],[3017,"07-14","The Drift","O","Reason for declining"],[3018,"07-14","The Undertow","O","Missed one while out of signal"],[3019,"07-14","The Drift","O","Responder list sorting"],[3020,"07-15","Nightwell","O","Same ping arrived twice"],[3021,"07-15","Corporal Ashgrove","O","Keyboard shortcuts"],[3022,"07-16","Nightwell","O","Dark mode for the console"],[3023,"07-18","The Undertow","O","Capability tags jump around"],[3024,"07-19","Cindermark","O","Console logs me out too often"],[3025,"07-20","Farlight","O","Vest plate replacement"],[3026,"07-21","Sgt. Falkirk","O","Grapple line retracts at wrong speed in cold weather"],[3027,"07-23","Halfmoon","O","Question about billing"],[3028,"07-23","Ironvale","O","Capability tag missing"],[3029,"07-24","Stormwrack","O","Coverage report export has the wrong times"],[3030,"07-27","The Undertow","O","Responder detail panel covers the map"],[3031,"07-28","Farlight","O","Cold-weather gloves wearing through"],[3032,"07-29","Stormwrack","O","Incident feed scrolls back to the top"],[3033,"07-29","Corporal Ashgrove","O","Dark mode, again"],[3034,"07-30","Stormwrack","O","Flooded underpass"],[3035,"07-30","The Drift","O","Request: show when gear is due back"],[3036,"08-01","Ironvale","O","Area in the ping"],[3037,"08-01","Nightwell","O","Same alert sound for everything"],[3038,"08-02","The Longcast","O","Field failure report — no reply"],[3039,"08-04","The Drift","O","Turned one down by accident"],[3040,"08-04","Ironvale","O","Push notifications unreliable on older phones"],[3041,"08-05","Halfmoon","O","Request: mark a responder as on leave"],[3042,"08-06","The Drift","O","Unavailable on Wednesday evenings"],[3043,"08-07","Sgt. Falkirk","O","Wrong size delivered"],[3044,"08-07","Cindermark","O","Capability tag legend hard to find"],[3045,"08-09","Cindermark","O","Gear delivered to the wrong office"],[3046,"08-09","Corporal Ashgrove","O","Screen reader support"],[3047,"08-10","Ironvale","O","Double notifications"],[3048,"08-11","Ironvale","O","Crew asking who is coming"],[3049,"08-12","The Drift","L","Ping moved on while The Drift was reaching for the phone"],[3050,"08-12","Sgt. Falkirk","F","Filter remembered on the wrong computer"],[3051,"08-13","Captain Vantage","L","Callout moved on before he could answer"],[3052,"08-13","The Drift","F","Filters reset after update"],[3053,"08-13","The Longcast","O","Console slow on Monday mornings"],[3054,"08-14","Nightwell","F","Filters saved but the wrong ones"],[3055,"08-14","Sgt. Falkirk","L","Gone before he could answer"],[3056,"08-14","Sgt. Falkirk","L","It vanished before he could swipe"],[3057,"08-14","Farlight","O","Password reset email slow"],[3058,"08-14","Halfmoon","O","Availability window when traveling"],[3059,"08-15","The Undertow","O","Can I export The Undertow's history?"],[3060,"08-15","Ironvale","L","Lost one yesterday morning"],[3061,"08-15","Ironvale","O","Second handler access"],[3062,"08-15","Sgt. Falkirk","O","Maintenance booked on a bad day"],[3063,"08-16","Halfmoon","L","Ping moved on while Halfmoon was reaching for the phone"],[3064,"08-16","Nightwell","L","Nightwell lost a ping she was answering"],[3065,"08-16","Ironvale","O","Maintenance reminder came after the date"],[3066,"08-16","The Longcast","O","Console tab title"],[3067,"08-16","Stormwrack","O","Cannot change Stormwrack's phone number"],[3068,"08-17","Farlight","Q","Farlight's phone has not gone off in 3 days"],[3069,"08-18","Nightwell","F","Filter badge hard to see"],[3070,"08-18","Stormwrack","F","Thank you for saving filters"],[3071,"08-18","Corporal Ashgrove","O","Requisition waiting on approval for over a week"],[3072,"08-18","Halfmoon","F","Filters went back to default"],[3073,"08-19","Ironvale","L","Gone before she could answer"],[3074,"08-19","Farlight","F","Saved filters — how do I clear them?"],[3075,"08-19","Cindermark","O","Profile photo will not update"],[3076,"08-19","The Drift","O","Notes for the next handler"],[3077,"08-19","The Undertow","O","Request: show when gear is due back"],[3078,"08-20","Corporal Ashgrove","Q","Nothing for Corporal Ashgrove in three days"],[3079,"08-20","Farlight","Q","Hardly anything for Farlight this week"],[3080,"08-20","Ironvale","O","Console showed everyone this morning"],[3081,"08-20","The Undertow","Q","Hardly anything for The Undertow this week"],[3082,"08-21","Nightwell","O","Vest plate replacement"],[3083,"08-21","The Undertow","O","Question about billing"],[3084,"08-21","Cindermark","F","Clear all filters"],[3085,"08-21","Stormwrack","L","It vanished before he could swipe"],[3086,"08-22","Cindermark","L","It vanished before he could swipe"],[3087,"08-22","Stormwrack","O","Waiting for a reset email"],[3088,"08-22","The Undertow","Q","The Undertow much quieter than usual"],[3089,"08-22","Farlight","Q","Farlight much quieter than usual"],[3090,"08-23","Halfmoon","O","Sort responders by name"],[3091,"08-23","Corporal Ashgrove","Q","Hardly anything for Corporal Ashgrove this week"],[3092,"08-23","Farlight","O","Responder detail panel covers the map"],[3093,"08-23","The Longcast","F","Filters missing on my other computer"],[3094,"08-23","Halfmoon","Q","Hardly anything for Halfmoon this week"],[3095,"08-24","The Drift","O","Where is the capability tag key?"],[3096,"08-24","The Undertow","Q","The Undertow's phone has been silent for three days"],[3097,"08-24","Farlight","Q","Still very quiet for Farlight"],[3098,"08-25","Sgt. Falkirk","O","Notes field cuts off"],[3099,"08-25","The Longcast","L","Ping moved on while The Longcast was reaching for the phone"],[3100,"08-25","Corporal Ashgrove","O","Grapple line retracts at wrong speed in cold weather"],[3101,"08-25","Nightwell","O","Cold-weather gloves wearing through"],[3102,"08-25","Sgt. Falkirk","O","Feed jumps on new incidents"],[3103,"08-25","The Undertow","O","Catalog search returns too much"],[3104,"08-26","The Undertow","Q","Nothing coming through for The Undertow"],[3105,"08-26","Corporal Ashgrove","Q","Corporal Ashgrove much quieter than usual"],[3106,"08-26","Halfmoon","Q","Halfmoon much quieter than usual"],[3107,"08-26","Farlight","Q","Nothing coming through for Farlight"],[3108,"08-26","The Longcast","F","Filters, thanks"],[3109,"08-27","The Drift","O","Field failure report — no reply"],[3110,"08-27","Cindermark","O","Lenses sent to Cornwall again"],[3111,"08-28","Farlight","Q","Is Farlight still on the list?"],[3112,"08-28","The Undertow","Q","Still very quiet for The Undertow"],[3113,"08-28","Halfmoon","O","Dark theme for night shifts"],[3114,"08-28","Corporal Ashgrove","O","Can I export Corporal Ashgrove's history?"],[3115,"08-28","Farlight","O","Signed out during quiet stretches"],[3116,"08-29","Halfmoon","Q","Still very quiet for Halfmoon"],[3117,"08-29","Ironvale","O","Maintenance booked on a bad day"],[3118,"08-29","Farlight","L","First one in 5 days and she missed it"],[3119,"08-29","The Undertow","O","Wrong size delivered"],[3120,"08-30","The Undertow","Q","Is The Undertow still on the list?"],[3121,"08-30","Cindermark","L","Lost one last night"],[3122,"08-30","Farlight","Q","Hardly anything for Farlight this week"],[3123,"08-30","Ironvale","F","Shared computer shows the last person's filters"],[3124,"08-30","Stormwrack","O","Availability window when traveling"],[3125,"08-30","Cindermark","O","Request for dark mode"],[3126,"08-30","Corporal Ashgrove","Q","Corporal Ashgrove's pings are creeping down"],[3127,"08-31","Corporal Ashgrove","O","Shortcuts, follow-up"],[3128,"09-01","Farlight","Q","Farlight asked me to pass this on"],[3129,"09-01","The Undertow","Q","The Undertow asked me to pass this on"],[3130,"09-01","The Drift","O","Boot resole taking too long"],[3131,"09-01","Nightwell","L","Lost one this morning"],[3132,"09-01","Stormwrack","F","Active filter easy to miss"],[3133,"09-01","Halfmoon","O","Spare mask on back order"],[3134,"09-02","Farlight","O","Maintenance reminder came after the date"],[3135,"09-02","Sgt. Falkirk","O","Different sounds for alerts"],[3136,"09-02","Nightwell","O","Requisition waiting on approval for over a week"],[3137,"09-03","Halfmoon","Q","Hardly anything for Halfmoon this week"],[3138,"09-03","Farlight","Q","Farlight's phone has not gone off in 6 days"],[3139,"09-03","The Undertow","Q","The Undertow's phone has not gone off in 7 days"],[3140,"09-03","The Drift","O","Cannot change The Drift's phone number"],[3141,"09-03","The Longcast","O","Monday slowdown continues"],[3142,"09-04","The Undertow","F","Filters gone again"],[3143,"09-04","Corporal Ashgrove","Q","Hardly anything for Corporal Ashgrove this week"],[3144,"09-04","Nightwell","O","Profile photo will not update"],[3145,"09-04","Corporal Ashgrove","O","Screen reader buttons, follow-up"],[3146,"09-05","The Undertow","Q","Nothing coming through for The Undertow"],[3147,"09-05","Farlight","Q","Nothing coming through for Farlight"],[3148,"09-05","The Undertow","L","First one in 9 days and he missed it"],[3149,"09-05","Stormwrack","O","Second handler access"],[3150,"09-06","Sgt. Falkirk","O","Engaged and available look alike"],[3151,"09-06","Ironvale","O","Request: mark a responder as on leave"],[3152,"09-07","Halfmoon","O","Another new handler starting"],[3153,"09-07","The Undertow","Q","Hardly anything for The Undertow this week"],[3154,"09-07","The Longcast","O","Old road layout on the map"],[3155,"09-07","Halfmoon","Q","Halfmoon still below normal"]],
+
+  // What each interviewed handler raised, for the "who filed what" chart. date = interview date; range = when they say it happened.
+  INTERVIEW_MARKS: [
+    { resp: "Captain Vantage", handler: "Mr. Ambrose", date: "09-02", group: "L",
+      quote: "Two weeks ago the young master was halfway into the suit — coat on, one boot on — when it went to somebody else.",
+      range: ["08-12", "08-19"], rangeNote: "He said \"two weeks ago\" on 2 Sep, which is about 19 Aug. His ticket 3051 describes the same scene, coat and one boot on, on the evening of 12 Aug.",
+      note: "Probably the same incident as his ticket 3051." },
+    { resp: "Vesper", handler: "Aunt Dot", date: "09-03", group: "L", offset: -6,
+      quote: "by the time he's actually got a thumb on the screen — it's gone. Gone to somebody else already.",
+      note: "Undated. She says it happens more than it used to." },
+    { resp: "Vesper", handler: "Aunt Dot", date: "09-03", group: "Q", offset: 6,
+      quote: "there have been stretches, more than one, where the phone just sits there and sits there",
+      note: "Undated. Raised after the interviewer asked about quiet weeks." },
+    { resp: "Meteor Mite", handler: "Kip", date: "09-04", group: "Q",
+      quote: "Meteor Mite's been texting me all week asking if something's broken because it's so quiet",
+      range: ["08-28", "09-04"], rangeNote: "\"All week\", the week before the 4 Sep interview." },
+    { resp: "The Gale", handler: "Kip", date: "09-04", group: "B",
+      quote: "And The Gale hasn't stopped, like, at all, same week, same city.",
+      range: ["08-28", "09-04"], rangeNote: "The same week Meteor Mite was quiet.",
+      note: "Busy, the opposite of quiet. No ticket says this." },
+    { resp: "Sgt. Bulwark", handler: "Halloran", date: "09-05", group: "L",
+      quote: "Bulwark mentioned a callout went to someone else before he'd even got his boots on, a few weeks back.",
+      range: ["08-01", "08-31"], rangeNote: "\"Sometime in August.\"" }
+  ],
+
+  // Ping data by week (Monday start): [week, callouts, pings, taken, turned down, missed, callouts nobody took]
+  PING_WEEKS: [
+    ["29 Jun", 141, 172, 132, 37, 3, 9], ["6 Jul", 139, 170, 131, 35, 4, 8], ["13 Jul", 138, 174, 133, 35, 6, 5],
+    ["20 Jul", 144, 176, 132, 39, 5, 12], ["27 Jul", 137, 170, 132, 34, 4, 5], ["3 Aug", 138, 172, 134, 36, 2, 4],
+    ["10 Aug", 110, 177, 96, 43, 38, 14], ["17 Aug", 121, 158, 104, 26, 28, 17], ["24 Aug", 124, 162, 108, 30, 24, 16],
+    ["31 Aug", 127, 165, 120, 24, 21, 7]
+  ],
+  // Pings per responder per week, same ten weeks
+  RESP_WEEKS: {
+    "Captain Vantage": [12,13,12,11,12,12,13,15,17,18], "Cindermark": [9,9,8,10,9,9,10,11,12,12],
+    "Corporal Ashgrove": [10,11,10,9,10,10,10,8,7,7], "Farlight": [12,12,11,12,13,12,10,3,1,0],
+    "Halfmoon": [11,10,11,12,11,11,11,9,8,8], "Ironvale": [8,8,9,8,7,8,9,10,11,12],
+    "Meteor Mite": [11,12,10,11,12,11,10,4,2,1], "Nightwell": [15,14,15,16,15,15,16,18,20,21],
+    "Sgt. Bulwark": [9,9,10,9,8,9,10,10,11,11], "Sgt. Falkirk": [10,10,11,10,9,10,11,13,15,16],
+    "Stormwrack": [13,13,12,14,13,13,14,16,18,19], "The Drift": [6,6,7,6,6,6,7,7,8,8],
+    "The Gale": [13,12,13,14,13,13,15,17,20,21], "The Longcast": [7,7,8,7,7,7,8,8,9,9],
+    "The Undertow": [12,11,12,13,12,12,11,4,1,1], "Vesper": [14,13,15,14,13,14,12,5,2,1]
+  },
+  // Every ping in order, per responder, one block per week: T taken, D turned down, M missed
+  RESP_SEQ: {
+    "Captain Vantage": "TTDTTDTTTTTT|TTTTDTMTTTTDT|TTTDTDDTTDTT|TDDTTTMDTTT|TTTTTTDTDTTD|DTTTTTTTTDTD|TDTTDMDTTTTTD|TTTMTMDTTTTTTDT|TTTMTTTDTTDTTTTTD|TTDTTTTMTTDTTTDMTT",
+    "Cindermark": "TTDDTTTTT|TTTTTTTDT|TTTTDMTT|TTTDTTDTTD|TTTTTTDTD|TTTTTDTTT|TDTDTDTTMT|TTTTTTMTDDT|TTDTTDTTMMTT|TTDDTTTTTTMT",
+    "Corporal Ashgrove": "TTTTDDTTTT|TTTDDTTTTTT|TTTMDTTTTD|TDDTTTTTT|DTTTTTTTDT|TTTTDDTTTT|TTDTTDMDTT|TDTTMDTT|MTTTTDT|MDTTTTT",
+    "Farlight": "TDTDDTTTTTTT|TTDTTTDDTTTT|TMTTTTDDTTT|TTTTMTTDTDTT|TTDTTTTTDTDTT|DTTTTTTDTMTD|TTDTMDMMMT|MDM|M|",
+    "Halfmoon": "TTTDTTTTTDD|TTDTTTDDTT|TTTTTDDDTTT|TTTDDDTTDTTT|TTTTTTTDTTD|DTDTTTTTTDT|TTDDMTTTMDT|TDMTTTDTM|TTTDTDTM|TTTDTTTT",
+    "Ironvale": "DTTTTTTD|TDTDDTTT|TTDTTTTTT|TDDTTTTT|TDTTMTT|TTTTTTDT|DTTTDMTDT|TTTMDMDTTT|TTTMDTTTMTT|TTTTTTTTMMTD",
+    "Meteor Mite": "TDTTTDDDTTT|TTTTTTDTDTTD|TDTDTTTTDD|TTMDTTTDDTT|TTTTMTTDTTTD|TTDTDTDTTTT|DTTDMMMTTM|DTMM|DM|M",
+    "Nightwell": "TTMTTTTDTTTDTDT|TTDDTTDTDTTTTT|MTTTTDTTTTTTDTT|TTDTTTTTTTDTMDTT|TTTDTTDTTDDTTTT|TDTTDTTTTTTTTDT|TTTDTTTTDDTMMDDT|MTDTTTTTDTTTTTTMTT|TTTTTTDTDDDTTTMTTMTD|TDTMTTDDTTTDTTTTTTTTM",
+    "Sgt. Bulwark": "TDTTTTTDT|TTTTDTDTT|TDTDTTTTTT|TDTTTDTTT|DTDTDTTT|TTTTTTTDD|DTTMTTDMDT|TTDTTTTTMT|DTDMTTMTTTT|MTDTTTMTTTT",
+    "Sgt. Falkirk": "TTTTTTTMTT|TMTTTTDTTT|TTDDDTTTTTT|DTTDTTTTTT|TTDTTDTTT|TTTDTDTTTT|DTTDTTMTMTT|TTDTTTDTMTTTM|DTMTTTTTTTDMTTT|TTTTTDTTTMTDTTDM",
+    "Stormwrack": "TTTTTTDTTTDDT|TTTTDDTTTTTTT|TTTTTDDTDTTT|DDTTTTTTTTTTTT|TTTDTDDTTTTTT|DTTTTTTDTTTDT|TTTDTTTMMMDTTD|DTTDTTTTTTMMTTTT|TTTDTMTMDTTTDTTTTT|TTMTTTTTDTTTTTTTTDM",
+    "The Drift": "TTTTDT|DTTTTT|TDTTTTT|TTDTTT|TTTTTD|MTTTTT|TTMTDMT|TTTMTTD|TTTTTDMT|TTMTTDDT",
+    "The Gale": "TTTTDTTTTTMDT|TDTDTDTTTTTT|TTTDTDTTTTTDT|DTDTTTTMTTTTTT|TTTTTTTTTTMDT|TDTTTTDDTTTTT|TTMTMMTTTDTDTDT|TTDTTTTDMDTTTTMTT|TMMTTDTTTDTTTTTDDTTT|DDTTTMTTTMTTTTTTTTTDT",
+    "The Longcast": "DTDTTTT|TMTTTTD|TTTTTTDT|DTTTTTD|TTDTTTD|TDTDTTT|TTTTDTDM|TTTMTDTT|MMDTTTDTT|MTTTTTTDT",
+    "The Undertow": "TTDTTDDTTTTT|TDTTTTTDTTT|TMTTTTTDDTTT|DDTTTTTTTTTDT|TTTTTTTTDDTT|TDTTDTDTTTTT|TTDMMTTMMMD|DTMM|M|M",
+    "Vesper": "TDTTTTTTTTDTTD|TMTTTTTDTTDTT|TTTTTTTDTTMTTTT|DDTTTTTTTTTDTT|TTTTTTMTTTTTD|TTTTTTTTDTTTDT|TDTMTMTDTMMT|TMMDM|DM|M"
+  },
+
+  // Contested areas: system travel estimate and real minutes for a callout there, and how often each was asked first
+  RANK_AREAS: [
+    { area: "Old Town", local: "Vesper",
+      est: { "Vesper": 5, "Nightwell": 14, "The Longcast": 14, "Captain Vantage": 14 },
+      actual: { "Vesper": 2, "Nightwell": 12, "The Longcast": 13, "Captain Vantage": 16 },
+      firstBefore: { "Vesper": 61, "Nightwell": 1, "The Longcast": 6, "Captain Vantage": 4 },
+      firstAfter: { "Vesper": 3, "Nightwell": 8, "The Longcast": 8, "Captain Vantage": 7 } },
+    { area: "Eastgate", local: "Meteor Mite",
+      est: { "Meteor Mite": 5, "The Gale": 5, "Nightwell": 14, "Sgt. Bulwark": 14 },
+      actual: { "Meteor Mite": 5, "The Gale": 2, "Nightwell": 13, "Sgt. Bulwark": 14 },
+      firstBefore: { "Meteor Mite": 43, "The Gale": 55, "Nightwell": 14, "Sgt. Bulwark": 6 },
+      firstAfter: { "Meteor Mite": 1, "The Gale": 28, "Nightwell": 2, "Sgt. Bulwark": 2 } },
+    { area: "Uptown", local: "Farlight",
+      est: { "Farlight": 5, "Cindermark": 14, "Sgt. Falkirk": 14, "Sgt. Bulwark": 14 },
+      actual: { "Farlight": 5, "Cindermark": 14, "Sgt. Falkirk": 2, "Sgt. Bulwark": 13 },
+      firstBefore: { "Farlight": 44, "Cindermark": 5, "Sgt. Falkirk": 4, "Sgt. Bulwark": 6 },
+      firstAfter: { "Farlight": 0, "Cindermark": 9, "Sgt. Falkirk": 8, "Sgt. Bulwark": 3 } },
+    { area: "Harborside", local: "The Undertow",
+      est: { "The Undertow": 5, "Stormwrack": 14, "Ironvale": 14, "The Drift": 14 },
+      actual: { "The Undertow": 5, "Stormwrack": 13, "Ironvale": 16, "The Drift": 15 },
+      firstBefore: { "The Undertow": 50, "Stormwrack": 6, "Ironvale": 5, "The Drift": 2 },
+      firstAfter: { "The Undertow": 2, "Stormwrack": 10, "Ironvale": 7, "The Drift": 2 } }
+  ],
+
+  RESP_MISSED: {
+    "Captain Vantage": [0,1,0,1,0,0,1,2,1,2], "Cindermark": [0,0,1,0,0,0,1,1,2,1],
+    "Corporal Ashgrove": [0,0,1,0,0,0,1,1,1,1], "Farlight": [0,0,1,1,0,1,4,2,1,0],
+    "Halfmoon": [0,0,0,0,0,0,2,2,1,0], "Ironvale": [0,0,0,0,1,0,1,2,2,2],
+    "Meteor Mite": [0,0,0,1,1,0,4,2,1,1], "Nightwell": [1,0,1,1,0,0,2,2,2,2],
+    "Sgt. Bulwark": [0,0,0,0,0,0,2,1,2,2], "Sgt. Falkirk": [1,1,0,0,0,0,2,2,2,2],
+    "Stormwrack": [0,0,0,0,0,0,3,2,2,2], "The Drift": [0,0,0,0,0,1,2,1,1,1],
+    "The Gale": [1,0,0,1,1,0,3,2,2,2], "The Longcast": [0,1,0,0,0,0,1,1,2,1],
+    "The Undertow": [0,0,1,0,0,0,5,2,1,1], "Vesper": [0,1,1,0,1,0,4,3,1,1]
+  },
+
+  HANDLER_OF: { "Farlight": "Linda Pruitt", "The Undertow": "Desmond Okafor", "Halfmoon": "Simone Fischer", "Corporal Ashgrove": "Yusuf Demir", "Nightwell": "Marjorie Sung", "Ironvale": "Teresa Alvarez", "Cindermark": "Farid Haddad", "Sgt. Falkirk": "Owen Bramwell", "The Longcast": "Graham Petrov", "Stormwrack": "Renata Kovač", "The Drift": "Beatrice Calloway", "Captain Vantage": "Mr. Ambrose" },
+
+  TICKET_WEEKS: [
+    ["29 Jun to 3 Aug (6 weeks)", 0, 0, 2, 44],
+    ["10 Aug", 7, 0, 3, 11],
+    ["17 Aug", 3, 8, 6, 10],
+    ["24 Aug", 3, 12, 2, 15],
+    ["31 Aug", 2, 8, 2, 13],
+    ["7 Sep (one day)", 0, 2, 0, 2]
+  ],
+
+  SOURCES: [
+    { id: "I1", kind: "interview", name: "Ambrose", role: "Handler", date: "2 Sep 2026", detail: "34 min · Captain Vantage" },
+    { id: "I2", kind: "interview", name: "Dot", role: "Handler", date: "3 Sep 2026", detail: "41 min · Vesper" },
+    { id: "I3", kind: "interview", name: "Kip", role: "Handler", date: "4 Sep 2026", detail: "29 min · Meteor Mite, The Gale" },
+    { id: "I4", kind: "interview", name: "Halloran", role: "Handler, also runs the gear cage", date: "5 Sep 2026", detail: "38 min · Sgt. Bulwark" },
+    { id: "T1", kind: "tickets", name: "Beatrice Calloway", role: "Handler", date: "29 Jun–7 Sep 2026", detail: "13 tickets · The Drift" },
+    { id: "T2", kind: "tickets", name: "Mr. Ambrose", role: "Handler (also interviewed as I1)", date: "13 Aug 2026", detail: "1 ticket · Captain Vantage" },
+    { id: "T3", kind: "tickets", name: "Owen Bramwell", role: "Handler", date: "29 Jun–7 Sep 2026", detail: "11 tickets · Sgt. Falkirk" },
+    { id: "T4", kind: "tickets", name: "Teresa Alvarez", role: "Handler", date: "29 Jun–7 Sep 2026", detail: "15 tickets · Ironvale" },
+    { id: "T5", kind: "tickets", name: "Simone Fischer", role: "Handler", date: "29 Jun–7 Sep 2026", detail: "15 tickets · Halfmoon" },
+    { id: "T6", kind: "tickets", name: "Marjorie Sung", role: "Handler", date: "29 Jun–7 Sep 2026", detail: "12 tickets · Nightwell" },
+    { id: "T7", kind: "tickets", name: "Renata Kovač", role: "Handler", date: "29 Jun–7 Sep 2026", detail: "13 tickets · Stormwrack" },
+    { id: "T8", kind: "tickets", name: "Graham Petrov", role: "Handler", date: "29 Jun–7 Sep 2026", detail: "11 tickets · The Longcast" },
+    { id: "T9", kind: "tickets", name: "Farid Haddad", role: "Handler", date: "29 Jun–7 Sep 2026", detail: "10 tickets · Cindermark" },
+    { id: "T10", kind: "tickets", name: "Linda Pruitt", role: "Handler", date: "29 Jun–7 Sep 2026", detail: "19 tickets · Farlight" },
+    { id: "T11", kind: "tickets", name: "Desmond Okafor", role: "Handler", date: "29 Jun–7 Sep 2026", detail: "21 tickets · The Undertow" },
+    { id: "T12", kind: "tickets", name: "Yusuf Demir", role: "Handler", date: "29 Jun–7 Sep 2026", detail: "14 tickets · Corporal Ashgrove" },
+    { id: "P1", kind: "pings", name: "Ping data", role: "rook-database: pings, callouts, responders, travel_times", date: "29 Jun–6 Sep 2026", detail: "1,696 pings · 1,319 callouts · 16 responders" }
+  ],
+
+  FINDINGS: [
+    { id: "F1", text: "Responders lose callouts they were trying to answer. Missed pings went from 1–3% a week to 21.5% in release week and are still 13%.",
+      sowhat: "The most widespread problem, and it hits every responder. The cut from 90 to 60 seconds is the obvious suspect.",
+      settle: "Answer times for each ping, to see how many came in between 60 and 90 seconds.",
+      caveat: "The ping data shows misses, not why. It has no answer times, so the link to the 60-second wait is still inference." },
+    { id: "F2", text: "Handlers can't easily tell when a callout arrives, and want it made clearer.",
+      sowhat: "A candidate improvement that does not depend on why callouts are lost.",
+      settle: "Ask what handlers do today when a callout arrives and they are away from the screen, and how many are affected.",
+      caveat: "Several different asks: live callouts harder to miss (Ambrose), notify the handler too (Dot), a distinct sound per responder or per alert type (Kip and two tickets)." },
+    { id: "F3", text: "Four responders have gone almost silent: Vesper, Farlight, The Undertow and Meteor Mite, from 11–14 pings a week to 0–1.",
+      sowhat: "The most serious problem for the people affected, and it is getting worse, not better. Others pick up their work.",
+      settle: "Their recent-acceptance scores before and after 12 Aug, from engineering.",
+      caveat: "Tickets pointed at the wrong four: Halfmoon and Corporal Ashgrove dipped only from 11 to 8 and 10 to 7. Vesper and Meteor Mite, the hardest hit, appear only in the interviews." },
+    { id: "F15", text: "The quiet four are skipped even for callouts in their own areas, which have as much work as before.",
+      sowhat: "This is the July complaint that 4.2 was meant to fix, back again for these four.",
+      settle: "None needed for the fact. The cause is the open question.",
+      caveat: "Their areas' callouts dipped in mid-August but were back to normal by late August." },
+    { id: "F16", text: "The headline acceptance rate is recovering, but partly because the four quiet responders are hardly asked any more.",
+      sowhat: "Don't read the recovery as the problem going away. Report acceptance per responder, not only in aggregate.",
+      settle: "Acceptance with and without the quiet four.",
+      caveat: "Inference from the data. The rate rose from 54% to 73% while the four got three pings between them in the last week." },
+    { id: "F17", text: "Travel-time estimates are badly wrong for three responders, but that doesn't explain who went quiet.",
+      sowhat: "A separate data problem worth fixing. Not the cause of F3.",
+      settle: "Engineering can say why three responders' estimates are 26–32 minutes too long.",
+      caveat: "Two of the three, The Gale and Sgt. Falkirk, gained pings. The quiet four mostly have accurate estimates." },
+    { id: "F18", text: "Fewer callouts came in from mid-August: about 139 a week before, 110–127 after.",
+      sowhat: "Partly backs the \"August is always soft\" explanation for volume. It does not explain the jump in missed pings.",
+      settle: "Callout volume for August last year.",
+      caveat: "Only ten weeks of data, so no seasonal baseline." },
+    { id: "F11", text: "Before 4.2, responders were pinged for jobs far from them, and nearby responders were sometimes skipped.",
+      sowhat: "This is the problem the ranking change was meant to solve. A fix for F1 or F3 must not bring it back.",
+      settle: "Ping data from June and July: how far pinged responders were from the job.",
+      caveat: "Six tickets from three handlers. The ping data shows most home-area callouts did go to the local responder first before 4.2, so this was the exception, not the rule." },
+    { id: "F4", text: "Text and status badges are too small to read at a glance.",
+      sowhat: "A low-risk legibility fix to consider.",
+      settle: "Ask more handlers, and note how far from the screen they sit.",
+      caveat: "Interviewees answered direct questions. The tickets name the same badges: engaged and available are hard to tell apart." },
+    { id: "F5", text: "Handlers who work evenings and nights want a dark mode.",
+      sowhat: "A steady, long-standing request. Not linked to 4.2.",
+      settle: "Count how many handlers work evenings or nights.",
+      caveat: "Requests start in July, before the release." },
+    { id: "F6", text: "Saved filters sometimes reset silently, and handlers end up reading the wrong list.",
+      sowhat: "A small fix: tell handlers when filters reset.",
+      settle: "Engineering can confirm whether console updates clear saved filters.",
+      caveat: "Handlers assume updates cause the resets. Nobody has confirmed it." },
+    { id: "F7", text: "The capability tag legend is hard to find.",
+      sowhat: "Low priority.",
+      settle: "None needed.",
+      caveat: "Everyone who raised it called it occasional." },
+    { id: "F12", text: "Saved filters stay with the computer, not the person, which breaks on shared and second computers.",
+      sowhat: "A design gap in the 4.2 filter change.",
+      settle: "Engineering can confirm where filters are saved.",
+      caveat: "Tickets only." },
+    { id: "F13", text: "A saved filter that stays on is easy to forget, and handlers miss responders because of it.",
+      sowhat: "A side effect of the 4.2 filter change. Make the active filter more visible.",
+      settle: "Ask whether other handlers have started a shift with an old filter on.",
+      caveat: "Tickets only, two handlers." },
+    { id: "F14", text: "Handlers who share cover want a separate sign-in for their colleague.",
+      sowhat: "An access request, not linked to 4.2.",
+      settle: "Count how many handlers share cover.",
+      caveat: "Two identical tickets." },
+    { id: "F8", scope: "context", text: "Some things already work and are valued: persistent filters, side-by-side coverage cards, the alert chime.",
+      sowhat: "Keep these in mind when changing the console.",
+      settle: "Ask more handlers what they would not want changed.",
+      caveat: "Each praise comes from a different handler, so this is a list, not an agreement." },
+    { id: "F9", scope: "context", text: "Handlers have built workarounds for the problems they described.",
+      sowhat: "Shows what the problems cost handlers day to day.",
+      settle: "Ask what other handlers and responders do in the same situations.",
+      caveat: "Workarounds were mentioned in passing, not explored." },
+    { id: "F10", scope: "context", text: "The problems land on responders: feeling forgotten, exhausted or restless, or standing with a phone in hand.",
+      sowhat: "Shows severity. Worth asking responders directly.",
+      settle: "Responder interviews.",
+      caveat: "Handlers describing how their responders feel, not the responders themselves." },
+    { id: "X1", scope: "out", text: "Supply problems: one requisition queue, unanswered failure reports, poor catalog search.",
+      sowhat: "Pass to the Supply team.",
+      settle: "Not a Dispatch question.",
+      caveat: "Tickets raise the same Supply problems Halloran did. Includes one positive: maintenance scheduling now avoids busy weeks." }
+  ],
+
+  // flag: n = volunteered, y = prompted by the interviewer
+  EVIDENCE: [
+    ["E1", "I1", "F6", "Filter persistence arrived and was noticed immediately.", "It arrived with the August release and I noticed within the hour.", "y", "Yes (asked about filters)", "Aug 2026"],
+    ["E2", "I1", "F6", "Filter reset twice by itself. Wants a warning.", "I'd rather it warned me the filter had reset than simply reset it.", "y", "Follow-up question", "Aug–Sep 2026"],
+    ["E3", "I1", "F7", "Tag legend sits in a drawer, used about once a fortnight.", "It sits in a drawer off the responder detail panel and I open it perhaps once a fortnight", "y", "Yes (asked what he hunts for)"],
+    ["E4", "I1", "F1", "Responder lost a callout while half dressed.", "Two weeks ago the young master was halfway into the suit — coat on, one boot on — when it went to somebody else.", "n", "No (volunteered)", "≈19 Aug 2026 (\"two weeks ago\" on 2 Sep); his ticket 3051 dates the same scene 12 Aug"],
+    ["E5", "I1", "F1 F10", "Not the first time this year, but the closest-run.", "It wasn't the first time this year, but it was the closest-run I've seen.", "n", "No", "Earlier in 2026"],
+    ["E6", "I1", "F1", "Slower responses used to still win the job.", "there was a period where a slower-arriving response of his still landed him the job more often than not, and lately that doesn't seem to hold the way it used to.", "y", "Partly (asked about timing)"],
+    ["E7", "I1", "F2", "Wants live callouts to be harder to miss.", "I would want whatever tells me a callout is live to be harder to miss, not easier.", "n", "No"],
+    ["E8", "I1", "F4", "Cannot tell engaged from available without leaning in.", "at a glance I sometimes cannot tell engaged from available without leaning in.", "y", "Yes (asked for one change)"],
+    ["E9", "I2", "F4", "Text is too small to read when standing.", "from a normal standing distance I sometimes can't tell if something's changed unless I lean right in", "y", "Yes (asked about layout)"],
+    ["E10", "I2", "F1", "Responder reaches his phone and the callout is gone.", "by the time he's actually got a thumb on the screen — it's gone. Gone to somebody else already.", "n", "No (volunteered)"],
+    ["E11", "I2", "F1", "Happens more than it used to.", "More than it used to, I'll say that.", "y", "Yes (asked how often)"],
+    ["E12", "I2", "F3", "Quiet stretches where the phone does not go off.", "there have been stretches, more than one, where the phone just sits there and sits there", "y", "Yes (asked about the other side)"],
+    ["E13", "I2", "F3", "Had not connected quiet weeks and fast-vanishing ones.", "I hadn't really put those two things next to each other before", "y", "Follow-up"],
+    ["E14", "I2", "F2", "Wants the handler told as well as the responder.", "maybe something that tells me too, not just him, when something's come in", "y", "Yes (asked for one change)"],
+    ["E15", "I3", "F5", "Dark mode is his one request.", "Dark mode is the thing that actually changes my night.", "n", "No (raised unprompted, twice)"],
+    ["E16", "I3", "F3", "Two responders in the same city, opposite weeks.", "Meteor Mite's been texting me all week asking if something's broken because it's so quiet... And The Gale hasn't stopped, like, at all, same week, same city.", "n", "No (raised on his own; designer asked a follow-up)"],
+    ["E17", "I3", "F3", "Described as extreme with no middle.", "all the way to one side or all the way to the other, no middle.", "y", "Yes (asked if it was new)"],
+    ["E18", "I3", "F2", "Wants a distinct alert sound per responder.", "right now Mite and Gale both just go \"bing\" and I have to actually look to know which one.", "n", "No"],
+    ["E19", "I3", "Q", "Does not know the cause.", "I'm not the person to ask about that part. I just watch the cards.", "n", "n/a"],
+    ["E20", "I4", "F1", "Responder's callout went to someone else before boots were on, in August.", "Bulwark mentioned a callout went to someone else before he'd even got his boots on, a few weeks back.", "y", "Yes (closing question)", "Aug 2026 (\"sometime in August\")"],
+    ["E21", "I4", "X1", "Requisition approvals slow: replacement vest plate waited 11 days.", "it sat waiting on a quartermaster signature for eleven days.", "n", "No (raised first)"],
+    ["E22", "I4", "X1", "Field failure reports go unanswered.", "I file a failure report and it goes into a void.", "y", "Yes"],
+    ["E23", "I4", "X1", "Catalog search is poor.", "If I don't know the exact item name I'm not finding it.", "y", "Yes"],
+    ["E24", "I4", "X1", "Maintenance scheduling has improved.", "It's gotten smarter about not booking maintenance into a week he's likely to be out", "y", "Yes"],
+    ["E25", "I4", "ctx", "Rarely uses the console.", "Console's fine. I don't live in it", "y", "Yes"],
+    ["E26", "I1", "Q", "Does not speculate on cause.", "It isn't really my place to guess at why.", "n", "n/a"],
+    ["E27", "I1", "F8", "Persistent filters change how a session starts.", "it was the difference between opening the console and immediately being at work, versus opening it and doing five minutes of housekeeping before I could actually look at anything.", "y", "Yes (asked about filters)"],
+    ["E28", "I3", "F8", "Side-by-side coverage cards work for two responders.", "I like that I don't have to tab between them.", "y", "Yes (asked about layout)"],
+    ["E29", "I2", "F8", "The alert chime is fine.", "A little chime, and it's a good chime, I don't mind it.", "y", "Yes (asked about notifications)"],
+    ["E30", "I2", "F9", "Tells her responder to keep his phone on him all evening.", "I've started telling him to just leave the phone in his pocket all evening instead of upstairs", "n", "No"],
+    ["E31", "I2", "F9", "Hears the phone buzz first and shouts upstairs.", "I'll hear it buzz on the counter before he does, and I'll shout up", "n", "No"],
+    ["E32", "I3", "F9", "Reassures a quiet responder.", "hang in there, it'll pick up", "n", "No"],
+    ["E33", "I3", "F9", "Tried an OS colour filter as a stand-in for dark mode.", "I've tried the OS-level color filter trick, it makes the whole thing look sick, like everything's got a fever.", "n", "No"],
+    ["E34", "I1", "F9", "Learns about lost callouts from the responder, not the console.", "I heard about it after the fact, from him, not from the console, because by the time I'd have noticed anything the listing had already moved on.", "n", "No"],
+    ["E35", "I1", "F9", "Keeps double-checking filters he doesn't fully trust.", "I'd rather trust it than keep double-checking it.", "n", "No"],
+    ["E36", "I3", "F10", "Quiet responder feels forgotten, busy one is exhausted.", "Mite thinks Mite's been forgotten. Gale's exhausted.", "n", "No"],
+    ["E37", "I2", "F10", "Responder left standing with the phone after losing a callout.", "And he just sort of stands there in the kitchen holding the phone.", "n", "No"],
+    ["E38", "I2", "F10", "Responder gets restless when home too long.", "He gets restless if he's home too long", "y", "Yes (asked if quiet weeks worry her)"],
+
+    // Tickets. Flag n: tickets are filed unprompted.
+    ["E39", "T1", "F1", "The Drift's ping switched to someone else as he reached for it, on release morning.", "The Drift says he had his thumb on the screen this morning and it switched to someone else.", "n", "Ticket 3049", "12 Aug 2026"],
+    ["E40", "T2", "F1", "Ambrose asks for the timing to be checked.", "I would ask that whoever reviews this at least confirm the timing is what it is meant to be, since it felt very fast.", "n", "Ticket 3051", "13 Aug 2026"],
+    ["E41", "T3", "F1", "Sgt. Falkirk's own words, passed on.", "phone buzzed, by the time i unlocked it, gone.", "n", "Ticket 3056", "14 Aug 2026"],
+    ["E42", "T4", "F1", "Ironvale lost one, and says it keeps happening.", "The phone buzzed, she unlocked it, and it was gone. She says it has happened more than once lately.", "n", "Ticket 3060", "15 Aug 2026"],
+    ["E43", "T5", "F1", "Halfmoon's ping switched as she reached for it.", "Halfmoon says she had her thumb on the screen last night and it switched to someone else.", "n", "Ticket 3063", "16 Aug 2026"],
+    ["E44", "T6", "F1", "Nightwell had the phone in her hand and still lost it.", "Nightwell had her phone in her hand when a ping came in last night. By the time she opened it, the job had gone to someone else.", "n", "Ticket 3064", "16 Aug 2026"],
+    ["E45", "T7", "F1", "Stormwrack's own words, passed on.", "phone buzzed, by the time i unlocked it, gone.", "n", "Ticket 3085", "21 Aug 2026"],
+    ["E46", "T8", "F1", "The Longcast's ping switched as he reached for it.", "The Longcast says he had his thumb on the screen yesterday afternoon and it switched to someone else.", "n", "Ticket 3099", "25 Aug 2026"],
+    ["E47", "T9", "F1", "Cindermark lost one, and says it keeps happening.", "The phone buzzed, he unlocked it, and it was gone. He says it has happened more than once lately.", "n", "Ticket 3121", "30 Aug 2026"],
+    ["E48", "T10", "F1 F3 F10", "Farlight's first ping in five days was gone before she could answer.", "Something finally came in for Farlight last night, the first in five days, and it was gone before she could answer. Given how long she had been waiting, this landed badly.", "n", "Ticket 3118", "29 Aug 2026"],
+    ["E49", "T11", "F1 F3", "The Undertow's first ping in nine days was gone before he could answer.", "Something finally came in for The Undertow this afternoon, the first in nine days, and it was gone before he could answer.", "n", "Ticket 3148", "5 Sep 2026"],
+    ["E50", "T10", "F3", "First quiet-phone ticket.", "Farlight's phone has not gone off in three days, which is not like her at all.", "n", "Ticket 3068", "17 Aug 2026"],
+    ["E51", "T10", "F3", "Farlight's pings fall to two in a week.", "two pings in the last week against a usual twelve.", "n", "Ticket 3089", "22 Aug 2026"],
+    ["E52", "T11", "F3", "The Undertow's pings fall to five in a week.", "five pings in the last week against a usual twelve.", "n", "Ticket 3088", "22 Aug 2026"],
+    ["E53", "T12", "F3", "Corporal Ashgrove's pings drop from mid-August.", "Corporal Ashgrove had seven pings this past week. He used to get about ten. It has been going down since mid August and I cannot find a reason on our side.", "n", "Ticket 3126", "30 Aug 2026"],
+    ["E54", "T5", "F3", "Halfmoon below normal for three weeks.", "Halfmoon had eight pings last week against a usual eleven, and eight the week before. That is three weeks below normal now.", "n", "Ticket 3155", "7 Sep 2026"],
+    ["E55", "T11", "F3", "The Undertow silent for seven days.", "The Undertow's phone has not gone off in seven days, which is not like him at all.", "n", "Ticket 3139", "3 Sep 2026"],
+    ["E56", "T10", "F9", "Handler checks availability and finds nothing wrong.", "I have checked her availability and everything is set to available. Nothing looks wrong on our side. Could someone check yours?", "n", "Ticket 3068", "17 Aug 2026"],
+    ["E57", "T4", "F14 F9", "A covering colleague uses the handler's own sign-in.", "My colleague covers for me two nights a week. Can she have her own sign-in for Ironvale's account rather than using mine?", "n", "Ticket 3061", "15 Aug 2026"],
+    ["E58", "T6", "F5 F9", "Turned the screen down as far as it goes.", "I work nights and it is the brightest thing in the room by a long way. I have turned my screen down as far as it goes.", "n", "Ticket 3022", "16 Jul 2026"],
+    ["E59", "T10", "F10", "Farlight's own words, passed on.", "nothing again this week. starting to wonder if im still even in the system.", "n", "Ticket 3128", "1 Sep 2026"],
+    ["E60", "T11", "F10", "The Undertow's own words, passed on (same wording as Farlight's).", "nothing again this week. starting to wonder if im still even in the system.", "n", "Ticket 3129", "1 Sep 2026"],
+    ["E61", "T10", "F10", "Farlight asks every day whether something is broken.", "She has started asking me every day whether something is broken. I do not know what to tell her.", "n", "Ticket 3111", "28 Aug 2026"],
+    ["E62", "T1", "F6", "Filters wiped overnight, twice.", "Twice now my saved filters have been wiped overnight. I assume there was an update. I would rather it told me than quietly reset.", "n", "Ticket 3052", "13 Aug 2026"],
+    ["E63", "T5", "F6", "Read the wrong list after a silent reset.", "I did not notice for a while and was looking at the wrong list. Could it warn me when that happens?", "n", "Ticket 3072", "18 Aug 2026"],
+    ["E64", "T4", "F6", "Asks for a message on reset, as Ambrose did.", "A message when filters reset would have saved me.", "n", "Ticket 3080", "20 Aug 2026"],
+    ["E65", "T11", "F6", "Filters gone again after an update.", "It looks like they reset when the console updates. A short message saying so would help.", "n", "Ticket 3142", "4 Sep 2026"],
+    ["E66", "T3", "F12", "Filters don't follow him to his second computer.", "The filters I save on one do not appear on the other.", "n", "Ticket 3050", "12 Aug 2026"],
+    ["E67", "T6", "F12", "A shared computer loads a colleague's filters.", "it kept the ones from my colleague's shift, not mine. We share a computer.", "n", "Ticket 3054", "14 Aug 2026"],
+    ["E68", "T8", "F12", "Filters missing on the station laptop.", "Do saved filters stay on the computer they were set on?", "n", "Ticket 3093", "23 Aug 2026"],
+    ["E69", "T4", "F12", "Shared desk computer shows the last person's filters.", "on our shared desk computer it loads whoever used it last. Can filters follow the person who signs in?", "n", "Ticket 3123", "30 Aug 2026"],
+    ["E70", "T6", "F13", "Forgets a filter is on.", "Now that filters stay on between sessions, I sometimes forget one is on. The small badge showing a filter is active is easy to miss.", "n", "Ticket 3069", "18 Aug 2026"],
+    ["E71", "T7", "F13", "Missed responders because of an old filter.", "twice this week I started a shift with one still active and missed responders because of it.", "n", "Ticket 3132", "1 Sep 2026"],
+    ["E72", "T7", "F8", "Thanks for saved filters.", "Having the console keep my filters has saved me a few minutes every shift.", "n", "Ticket 3070", "18 Aug 2026"],
+    ["E73", "T8", "F8", "Thanks for saved filters.", "Setting them up was the first job of every shift.", "n", "Ticket 3108", "26 Aug 2026"],
+    ["E74", "T12", "F8", "Asked for saved filters before 4.2.", "I set the same three filters every single shift.", "n", "Ticket 3006", "4 Jul 2026"],
+    ["E75", "T9", "F8", "Asked for saved filters before 4.2.", "It takes five minutes each time. Could the console remember them?", "n", "Ticket 3015", "11 Jul 2026"],
+    ["E76", "T8", "F4", "Engaged and available badges hard to tell apart.", "The engaged and available badges are hard to tell apart unless I lean right in to the screen.", "n", "Ticket 3016", "13 Jul 2026"],
+    ["E77", "T3", "F4", "Engaged and available badges look alike.", "The Engaged and Available badges look almost the same from where I sit.", "n", "Ticket 3150", "6 Sep 2026"],
+    ["E78", "T12", "F5", "Night shift with a white screen.", "Working from 10pm to 6am with a white screen is hard on the eyes.", "n", "Ticket 3033", "29 Jul 2026"],
+    ["E79", "T5", "F5", "White background tiring overnight.", "the white background is tiring after a few hours. A dark theme would help.", "n", "Ticket 3113", "28 Aug 2026"],
+    ["E80", "T9", "F5", "Brightest light in the office.", "the white screen is the brightest light in our office, even with the brightness turned right down.", "n", "Ticket 3125", "30 Aug 2026"],
+    ["E81", "T6", "F2", "Every alert makes the same sound.", "Every alert on the console makes the same sound, so I have to look up every time to see what it is.", "n", "Ticket 3037", "1 Aug 2026"],
+    ["E82", "T3", "F2", "A callout sounds like a system warning.", "A callout and a system warning make the same noise on my console, so I have to check the screen every time.", "n", "Ticket 3135", "2 Sep 2026"],
+    ["E83", "T9", "F7", "Can never remember where the legend is.", "I only need it now and then, but when I do I can never remember where it lives.", "n", "Ticket 3044", "7 Aug 2026"],
+    ["E84", "T1", "F7", "Wants a link from the tag itself.", "it sits inside the responder detail panel and I always forget the route. A link from the tag itself would be easier.", "n", "Ticket 3095", "24 Aug 2026"],
+    ["E85", "T7", "F11", "Pinged for a job forty minutes away.", "That is a good forty minutes from where he lives in Southport, and he said no. Does Rook only look at who is free, or does it consider where people are?", "n", "Ticket 3005", "4 Jul 2026"],
+    ["E86", "T1", "F11", "Pinged for a job across the city.", "He was at home in Greenway and the job was across the city.", "n", "Ticket 3017", "14 Jul 2026"],
+    ["E87", "T7", "F11", "Told to leave a job nowhere near him.", "I told him to leave it, as it is nowhere near Southport.", "n", "Ticket 3034", "30 Jul 2026"],
+    ["E88", "T4", "F11", "Pinged for a part of the city she doesn't work in.", "She had to open the app afterwards to find out it was in Harborside, a part of the city she does not work in.", "n", "Ticket 3036", "1 Aug 2026"],
+    ["E89", "T4", "F11", "A nearby responder wasn't the one asked.", "The crew rang me afterwards because The Undertow is based right by there and they had expected to hear from him.", "n", "Ticket 3048", "11 Aug 2026"],
+    ["E90", "T7", "F14", "A covering colleague needs her own sign-in.", "My colleague covers for me two nights a week. Can she have her own sign-in for Stormwrack's account rather than using mine?", "n", "Ticket 3149", "5 Sep 2026"],
+    ["E91", "T8", "X1", "Catalog search returns unrelated items.", "Searching the equipment catalog for \"plate\" gives me forty results and most of them have nothing to do with armor.", "n", "Ticket 3001", "29 Jun 2026"],
+    ["E92", "T10", "X1", "Requisition priority makes no difference.", "the priority field on the requisition does not seem to change how quickly it moves.", "n", "Ticket 3025", "20 Jul 2026"],
+    ["E93", "T12", "X1", "Requisition waiting nine days for a signature.", "it is still waiting for a quartermaster to sign it.", "n", "Ticket 3071", "18 Aug 2026"],
+
+    // Ping data. The "quote" is what the data shows.
+    ["E94", "P1", "F1", "Missed pings jumped in release week and stay high.", "Missed: 1–3% of pings a week before 12 Aug; 21.5% in release week; then 17.7%, 14.8% and 12.7%.", "n", "Ping data", "Week of 10 Aug 2026"],
+    ["E95", "P1", "F1", "More callouts ended with nobody taking them.", "Callouts nobody took: 4–12 a week before; 14, 17, 16 and 7 a week after.", "n", "Ping data", "From week of 10 Aug 2026"],
+    ["E96", "P1", "F3", "Four responders collapsed.", "Pings a week, week of 3 Aug vs week of 31 Aug: Vesper 14 → 1, Farlight 12 → 0, The Undertow 12 → 1, Meteor Mite 11 → 1.", "n", "Ping data", "From week of 17 Aug 2026"],
+    ["E97", "P1", "F3 F1", "The quiet four missed heavily in release week.", "In release week Vesper, Farlight and Meteor Mite each missed 4 pings and The Undertow missed 5, against at most one a week before.", "n", "Ping data", "Week of 10 Aug 2026"],
+    ["E98", "P1", "F3", "Halfmoon and Corporal Ashgrove dipped, not collapsed.", "Halfmoon 11 → 8 and Corporal Ashgrove 10 → 7 pings a week.", "n", "Ping data"],
+    ["E99", "P1", "F3", "Others picked up the work.", "The Gale 13 → 21, Nightwell 15 → 21, Stormwrack 13 → 19, Captain Vantage 12 → 18, Sgt. Falkirk 10 → 16 pings a week.", "n", "Ping data"],
+    ["E100", "P1", "F15", "Home-area callouts now go first to someone else.", "First ping for a callout in their home area, before 12 Aug vs from 24 Aug: Vesper in Old Town 61 → 3, Farlight in Uptown 44 → 0, The Undertow in Harborside 50 → 2, Meteor Mite in Eastgate 43 → 1 (The Gale got 28).", "n", "Ping data", "From 24 Aug 2026"],
+    ["E101", "P1", "F15", "There is still work in their areas.", "Callouts a week in late August: Old Town 12–14, Uptown 10, Harborside 10–11, Eastgate 16–17, close to their July levels.", "n", "Ping data"],
+    ["E102", "P1", "F16", "Acceptance recovers while the four disappear.", "Accepted pings: 75–78% a week before; 54% in release week, then 66%, 67% and 73%. In the last week the four quiet responders got 3 pings between them.", "n", "Ping data"],
+    ["E103", "P1", "F17", "Three responders' travel times are overestimated.", "The system overestimates travel time by 32 minutes on average for Vesper, 27 for The Gale and 26 for Sgt. Falkirk, and by under a minute for everyone else.", "n", "Ping data (travel_times)"],
+    ["E104", "P1", "F17", "Bad estimates don't line up with who went quiet.", "The Gale and Sgt. Falkirk gained pings despite bad estimates. Farlight, The Undertow and Meteor Mite lost pings with accurate ones.", "n", "Ping data (travel_times)"],
+    ["E105", "P1", "F18", "Callout volume dipped.", "Callouts a week: 137–144 before; 110, 121, 124 and 127 after.", "n", "Ping data (callouts)"],
+    ["E106", "P1", "F3", "The Gale's rise matches Kip's description.", "The Gale went from 13 to 21 pings a week while Meteor Mite, in the same area, went from 11 to 1.", "n", "Ping data"]
+  ],
+
+  // Rows shown on the timeline, with a sortable date
+  TIMELINE: {
+    E85: "2026-07-04", E86: "2026-07-14", E88: "2026-08-01", E89: "2026-08-11",
+    E5: "2026-06-28", E39: "2026-08-12", E1: "2026-08-12", E40: "2026-08-13", E62: "2026-08-13",
+    E94: "2026-08-12", E97: "2026-08-12", E96: "2026-08-31", E100: "2026-08-24",
+    E50: "2026-08-17", E4: "2026-08-19", E51: "2026-08-22", E52: "2026-08-22", E20: "2026-08-20",
+    E48: "2026-08-29", E53: "2026-08-30", E59: "2026-09-01", E49: "2026-09-05", E54: "2026-09-07"
+  },
+
+  EXTRA_TAGS: { Q: "Cause", ctx: "Context" },
+
+  QUESTIONS: [
+    { q: "Did the 60-second wait cause the misses?", why: "Misses jumped on release day, when the wait was cut from 90 to 60 seconds. The ping data has no answer times, so we can't see how many answers would have landed between 60 and 90 seconds.", needs: "Answer times from engineering or the phone app.", tag: "F1" },
+    { q: "Why did these four miss so many in release week?", why: "Each missed 4–5 pings that week against at most one a week before. Their travel estimates are accurate and their areas still have work.", needs: "Answer times, and anything that sets these four apart (phone, habits, shifts).", tag: "F3" },
+    { q: "Is the ranking keeping them down?", why: "After release week they were rarely asked first, even in their own areas. The routing code takes 0.12 off for a missed or turned-down ping, adds only 0.08 for a taken one, and never resets. That would turn one bad week into a lasting drop. Rebuilding the score from the ping data with those rules puts all four at zero by late August, but that is a reconstruction.", needs: "Rook's stored scores over time, and the staff engineer who built the ranking.", tag: "F3" },
+    { q: "Is the recovery real?", why: "Acceptance is back to 73%, but the four quiet responders got three pings between them in the last week.", needs: "Acceptance reported per responder.", tag: "F16" }
+  ]
+};
+</script>
+
+<script>
+(function () {
+  var D = DATA;
+  var CONF_ORDER = { High: 0, Medium: 1, Low: 2, Context: 3 };
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text !== undefined) e.textContent = text;
+    return e;
+  }
+  function td(content, cls) {
+    var c = el("td", cls);
+    if (content instanceof Node) c.appendChild(content); else c.textContent = content;
+    return c;
+  }
+  function srcById(id) { for (var i = 0; i < D.SOURCES.length; i++) if (D.SOURCES[i].id === id) return D.SOURCES[i]; return null; }
+  function kindById(id) { for (var i = 0; i < D.KINDS.length; i++) if (D.KINDS[i].id === id) return D.KINDS[i]; return null; }
+  function uniq(a) { return a.filter(function (x, i) { return a.indexOf(x) === i; }); }
+
+  // Per-finding statistics, computed from the evidence log
+  function stats(f) {
+    var rows = D.EVIDENCE.filter(function (r) { return r[2].split(" ").indexOf(f.id) !== -1; });
+    var sources = uniq(rows.map(function (r) { return r[1]; }));
+    var volunteers = uniq(rows.filter(function (r) { return r[5] === "n"; }).map(function (r) { return r[1]; }));
+    var kinds = uniq(sources.map(function (s) { return srcById(s).kind; }));
+    var hasQuant = kinds.some(function (k) { return kindById(k).quant; });
+    var hasDirect = kinds.some(function (k) { return kindById(k).direct; });
+    var conf = "Low";
+    if (hasDirect || (kinds.length >= 2 && hasQuant)) conf = "High";
+    else if (sources.length >= 3 || (sources.length >= 2 && volunteers.length >= 2)) conf = "Medium";
+    if (f.scope === "context") conf = "Context";
+    return { rows: rows, sources: sources, volunteers: volunteers, kinds: kinds, conf: conf };
+  }
+  var FS = D.FINDINGS.map(function (f) { return { f: f, s: stats(f) }; });
+  FS.forEach(function (x) {
+    x.tier = D.AREA_OF[x.f.id] !== undefined ? D.AREA_OF[x.f.id] : 1;
+  });
+  FS.sort(function (a, b) {
+    return a.tier - b.tier || CONF_ORDER[a.s.conf] - CONF_ORDER[b.s.conf] || b.s.sources.length - a.s.sources.length;
+  });
+
+  // Header
+  document.getElementById("basis").textContent = D.basis;
+  var meta = document.getElementById("meta");
+  D.meta.forEach(function (m) {
+    var s = el("span");
+    s.appendChild(el("b", "", m[0] + " "));
+    s.appendChild(document.createTextNode(m[1]));
+    meta.appendChild(s);
+  });
+
+  // Board
+  var head = document.getElementById("board-head");
+  var hr = el("tr");
+  hr.appendChild(el("th", "", "Finding"));
+  D.KINDS.forEach(function (k) { hr.appendChild(el("th", "num", k.label)); });
+  hr.appendChild(el("th", "", "Confidence"));
+  hr.appendChild(el("th", "", "So what"));
+  head.appendChild(hr);
+
+  var body = document.getElementById("board-body");
+  var tierNames = D.AREAS;
+  var lastTier = -1;
+  FS.forEach(function (x) {
+    if (x.tier !== lastTier) {
+      lastTier = x.tier;
+      var g = el("tr", "group");
+      var gc = el("td", "", tierNames[x.tier]);
+      gc.colSpan = D.KINDS.length + 3;
+      g.appendChild(gc);
+      body.appendChild(g);
+    }
+    var tr = el("tr");
+    var c = el("span");
+    c.appendChild(el("span", "fid", x.f.id));
+    c.appendChild(document.createTextNode(x.f.text));
+    var a = el("a", "", "");
+    tr.appendChild(td(c, "findcell"));
+    D.KINDS.forEach(function (k) {
+      var total = D.SOURCES.filter(function (s) { return s.kind === k.id; }).length;
+      var n = x.s.sources.filter(function (s) { return srcById(s).kind === k.id; }).length;
+      tr.appendChild(td(n ? n + " of " + total : el("span", "nil", "–"), "num"));
+    });
+    tr.appendChild(td(el("span", "conf " + x.s.conf, x.s.conf)));
+    tr.appendChild(td(x.f.sowhat, "sowhat"));
+    body.appendChild(tr);
+  });
+
+  // Open questions
+  var oq = document.getElementById("oq");
+  D.QUESTIONS.forEach(function (q) {
+    var c = el("div", "card");
+    c.appendChild(el("h3", "", q.q));
+    c.appendChild(el("p", "", q.why));
+    c.appendChild(el("p", "needs", "Needs: " + q.needs));
+    oq.appendChild(c);
+  });
+
+  // Quotes by finding
+  function quoteBlock(r) {
+    var b = el("blockquote");
+    b.appendChild(el("p", "", "“" + r[4] + "”"));
+    var s = srcById(r[1]);
+    var label = r[6] && r[6] !== "n/a" ? " · " + r[6] : "";
+    b.appendChild(el("cite", "", s.name + " (" + s.id + ")" + label));
+    return b;
+  }
+  var holder = document.getElementById("findings");
+  holder.style.display = "flex";
+  holder.style.flexDirection = "column";
+  holder.style.gap = "12px";
+  FS.forEach(function (x) {
+    var d = el("details", "finding");
+    if (x.tier === 0) d.open = true;
+    var sum = el("summary");
+    sum.appendChild(el("span", "fid", x.f.id));
+    sum.appendChild(el("h3", "", x.f.text));
+    sum.appendChild(el("span", "conf " + x.s.conf, x.s.conf));
+    d.appendChild(sum);
+    var fb = el("div", "fbody");
+    var notes = el("div", "fnotes");
+    var n1 = el("div"); n1.appendChild(el("b", "", "What would settle it")); n1.appendChild(document.createTextNode(x.f.settle));
+    var n2 = el("div"); n2.appendChild(el("b", "", "Caveat")); n2.appendChild(document.createTextNode(x.f.caveat));
+    notes.appendChild(n1); notes.appendChild(n2);
+    fb.appendChild(notes);
+    x.s.rows.forEach(function (r) { fb.appendChild(quoteBlock(r)); });
+    d.appendChild(fb);
+    holder.appendChild(d);
+  });
+
+  // Ticket volume by week
+  var vb = document.getElementById("volume-rows");
+  D.TICKET_WEEKS.forEach(function (w) {
+    var tr = el("tr");
+    tr.appendChild(td(w[0]));
+    var total = 0;
+    for (var i = 1; i <= 4; i++) { total += w[i]; tr.appendChild(td(String(w[i]), "num")); }
+    tr.appendChild(td(String(total), "num"));
+    vb.appendChild(tr);
+  });
+
+  // Timeline: selected dated rows, in date order
+  var tm = document.getElementById("timing-rows");
+  D.EVIDENCE.filter(function (r) { return D.TIMELINE[r[0]]; })
+    .sort(function (a, b) { return D.TIMELINE[a[0]] < D.TIMELINE[b[0]] ? -1 : D.TIMELINE[a[0]] > D.TIMELINE[b[0]] ? 1 : 0; })
+    .forEach(function (r) {
+      var tr = el("tr");
+      tr.appendChild(td(r[7]));
+      tr.appendChild(td(r[3]));
+      tr.appendChild(td(srcById(r[1]).name + " (" + r[1] + ")"));
+      tr.appendChild(td(r[0]));
+      tm.appendChild(tr);
+    });
+
+  // Source register
+  var sb = document.getElementById("source-rows");
+  D.SOURCES.forEach(function (s) {
+    var tr = el("tr");
+    tr.appendChild(td(s.id));
+    tr.appendChild(td(kindById(s.kind).label));
+    tr.appendChild(td(s.name));
+    tr.appendChild(td(s.role));
+    tr.appendChild(td(s.date));
+    tr.appendChild(td(s.detail));
+    sb.appendChild(tr);
+  });
+
+  // Evidence log with filters
+  var state = { src: "all", f: "all" };
+  var evBody = document.getElementById("ev-rows");
+  var evCount = document.getElementById("ev-count");
+  function renderEvidence() {
+    evBody.textContent = "";
+    var shown = 0;
+    D.EVIDENCE.forEach(function (r) {
+      if (state.src !== "all" && r[1] !== state.src) return;
+      if (state.f !== "all" && r[2].split(" ").indexOf(state.f) === -1) return;
+      shown++;
+      var tr = el("tr");
+      tr.appendChild(td(r[0]));
+      tr.appendChild(td(el("span", "src", r[1] + " " + srcById(r[1]).name)));
+      tr.appendChild(td(r[2].split(" ").join(", ")));
+      tr.appendChild(td(r[3]));
+      tr.appendChild(td("“" + r[4] + "”", "quote"));
+      tr.appendChild(td(r[6]));
+      tr.appendChild(td(r[7] || "–"));
+      evBody.appendChild(tr);
+    });
+    evCount.textContent = shown + " of " + D.EVIDENCE.length + " observations";
+  }
+  var sel = document.getElementById("src-filter");
+  var all = el("option", "", "All sources"); all.value = "all"; sel.appendChild(all);
+  D.SOURCES.forEach(function (s) {
+    var o = el("option", "", s.id + " " + s.name); o.value = s.id; sel.appendChild(o);
+  });
+  sel.addEventListener("change", function () { state.src = sel.value; renderEvidence(); });
+
+  var chips = document.getElementById("finding-chips");
+  var chipEls = [];
+  function addChip(id, label) {
+    var b = el("button", "chip", label);
+    b.type = "button";
+    b.setAttribute("aria-pressed", id === "all" ? "true" : "false");
+    b.addEventListener("click", function () {
+      state.f = id;
+      chipEls.forEach(function (c) { c.el.setAttribute("aria-pressed", c.id === id ? "true" : "false"); });
+      renderEvidence();
+    });
+    chipEls.push({ id: id, el: b });
+    chips.appendChild(b);
+  }
+  addChip("all", "All");
+  D.FINDINGS.forEach(function (f) { addChip(f.id, f.id); });
+  Object.keys(D.EXTRA_TAGS).forEach(function (k) { addChip(k, D.EXTRA_TAGS[k]); });
+  renderEvidence();
+})();
+</script>
+
+<script>
+// Tickets over time: daily stacked columns and a swimlane of tickets per responder.
+(function () {
+  var D = DATA;
+  var NS = "http://www.w3.org/2000/svg";
+  var GROUPS = ["L", "Q", "F", "O"];
+  var GNAME = { L: "Lost callout", Q: "Quiet phone", F: "Filters", O: "Everything else" };
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var START = Date.UTC(2026, 5, 29);
+  var DAYS = 71; // 29 Jun to 7 Sep inclusive
+  var DAY = 86400000;
+  var RELEASE = dayIndex("08-12");
+  var INT_FROM = dayIndex("09-02"), INT_TO = dayIndex("09-05");
+
+  function dayIndex(md) {
+    var p = md.split("-");
+    return Math.round((Date.UTC(2026, +p[0] - 1, +p[1]) - START) / DAY);
+  }
+  function dayLabel(i) {
+    var d = new Date(START + i * DAY);
+    return d.getUTCDate() + " " + MONTHS[d.getUTCMonth()];
+  }
+  function s(tag, attrs, parent) {
+    var e = document.createElementNS(NS, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function txt(parent, x, y, str, cls, anchor) {
+    var t = s("text", { x: x, y: y, "text-anchor": anchor || "start" }, parent);
+    if (cls) t.setAttribute("class", cls);
+    t.textContent = str;
+    return t;
+  }
+
+  // Daily counts
+  var daily = [];
+  for (var i = 0; i < DAYS; i++) daily.push({ L: 0, Q: 0, F: 0, O: 0 });
+  D.TICKETS.forEach(function (t) { daily[dayIndex(t[1])][t[3]]++; });
+
+  // Tooltip
+  function tipFor(wrap) {
+    var tip = document.createElement("div");
+    tip.className = "tip";
+    tip.hidden = true;
+    wrap.appendChild(tip);
+    return {
+      show: function (html, el) {
+        tip.innerHTML = html;
+        tip.hidden = false;
+        var wr = wrap.getBoundingClientRect(), r = el.getBoundingClientRect();
+        var x = r.left - wr.left + wrap.scrollLeft + r.width / 2 + 10;
+        var maxX = wrap.scrollLeft + wrap.clientWidth - tip.offsetWidth - 4;
+        if (x > maxX) x = r.left - wr.left + wrap.scrollLeft - tip.offsetWidth - 10;
+        tip.style.left = Math.max(wrap.scrollLeft + 4, x) + "px";
+        tip.style.top = Math.max(0, r.top - wr.top - 4) + "px";
+      },
+      hide: function () { tip.hidden = true; }
+    };
+  }
+  function esc(str) { return String(str).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function bindTip(el, tip, html) {
+    el.setAttribute("tabindex", "0");
+    el.addEventListener("mouseenter", function () { tip.show(html, el); });
+    el.addEventListener("mouseleave", tip.hide);
+    el.addEventListener("focus", function () { tip.show(html, el); });
+    el.addEventListener("blur", tip.hide);
+  }
+
+  function markers(g, x, top, bottom, labelY) {
+    // Interview band and release line
+    var bx = x(INT_FROM) - (x(1) - x(0)) / 2, bw = x(INT_TO) - x(INT_FROM) + (x(1) - x(0));
+    s("rect", { x: bx, y: top, width: bw, height: bottom - top, "class": "iband" }, g);
+    txt(g, bx + bw / 2, labelY, "Interviews", "anno", "middle");
+    var rx = x(RELEASE) - (x(1) - x(0)) / 2;
+    s("line", { x1: rx, x2: rx, y1: top, y2: bottom, "class": "release" }, g);
+    txt(g, rx - 4, labelY, "4.2 released 12 Aug", "anno", "end");
+  }
+  function weekTicks(g, x, y, top) {
+    for (var i = 0; i < DAYS; i += 7) {
+      s("line", { x1: x(i), x2: x(i), y1: top, y2: y, "class": "grid" }, g);
+      txt(g, x(i), y + 14, dayLabel(i), null, "middle");
+    }
+  }
+
+  function drawDaily() {
+    var wrap = document.getElementById("daily");
+    wrap.textContent = "";
+    var W = Math.max(640, wrap.clientWidth), H = 240;
+    var m = { l: 34, r: 12, t: 26, b: 24 };
+    var pw = W - m.l - m.r, ph = H - m.t - m.b;
+    var svg = s("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "img",
+      "aria-label": "Support tickets per day from 29 June to 7 September 2026, stacked by group. Lost-callout tickets start on 12 August, quiet-phone tickets on 17 August." }, wrap);
+    var tip = tipFor(wrap);
+    var band = pw / DAYS;
+    var x = function (i) { return m.l + band * i + band / 2; };
+    var maxV = 0;
+    daily.forEach(function (d) { maxV = Math.max(maxV, d.L + d.Q + d.F + d.O); });
+    var yMax = Math.ceil(maxV / 2) * 2;
+    var y = function (v) { return m.t + ph - (v / yMax) * ph; };
+    var g = s("g", {}, svg);
+    for (var v = 0; v <= yMax; v += 2) {
+      s("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), "class": "grid" }, g);
+      txt(g, m.l - 6, y(v) + 4, String(v), null, "end");
+    }
+    markers(g, x, m.t, m.t + ph, m.t - 8);
+    var bw = Math.max(3, Math.min(24, band - 2));
+    daily.forEach(function (d, i) {
+      var base = 0;
+      var hideOther = document.getElementById("hide-other").checked;
+      var order = hideOther ? ["L", "Q", "F"] : GROUPS;
+      var segs = order.filter(function (k) { return d[k] > 0; });
+      segs.forEach(function (k, j) {
+        var y0 = y(base), y1 = y(base + d[k]);
+        var h = y0 - y1 - (j < segs.length - 1 ? 2 : 0);
+        if (j > 0) { y0 -= 0; }
+        var top = j === segs.length - 1;
+        var r = top ? Math.min(4, bw / 2, h) : 0;
+        var xL = x(i) - bw / 2, yT = y1 + (j < segs.length - 1 ? 2 : 0) - (j > 0 ? 0 : 0);
+        var yB = y0 - (j > 0 ? 2 : 0) + (j > 0 ? 2 : 0);
+        // Leave a 2px surface gap under every segment above the first
+        if (j > 0) yB = y0 - 2;
+        var hh = Math.max(0, yB - y1);
+        var path;
+        if (r > 0 && hh > r) {
+          path = "M" + xL + "," + yB + "V" + (y1 + r) + "Q" + xL + "," + y1 + " " + (xL + r) + "," + y1 +
+                 "H" + (xL + bw - r) + "Q" + (xL + bw) + "," + y1 + " " + (xL + bw) + "," + (y1 + r) + "V" + yB + "Z";
+        } else {
+          path = "M" + xL + "," + yB + "V" + y1 + "H" + (xL + bw) + "V" + yB + "Z";
+        }
+        s("path", { d: path, "class": "m-" + k }, g);
+        base += d[k];
+      });
+      var total = d.L + d.Q + d.F + d.O;
+      var hit = s("rect", { x: m.l + band * i, y: m.t, width: band, height: ph, "class": "hit" }, g);
+      var html = "<b>" + dayLabel(i) + "</b><br>" + total + " ticket" + (total === 1 ? "" : "s") +
+        GROUPS.filter(function (k) { return d[k]; }).map(function (k) { return "<br>" + GNAME[k] + ": " + d[k]; }).join("");
+      bindTip(hit, tip, html);
+    });
+    s("line", { x1: m.l, x2: W - m.r, y1: y(0), y2: y(0), "class": "base" }, g);
+    weekTicks(g, x, m.t + ph, m.t + ph);
+  }
+
+  function drawLanes() {
+    var wrap = document.getElementById("lanes");
+    wrap.textContent = "";
+    // Quiet four first, then by lost-callout tickets
+    var stats = {};
+    D.TICKETS.forEach(function (t) {
+      var st = stats[t[2]] || (stats[t[2]] = { L: 0, Q: 0, F: 0, O: 0 });
+      st[t[3]]++;
+    });
+    var rows = Object.keys(stats).sort(function (a, b) {
+      return stats[b].Q - stats[a].Q || stats[b].L - stats[a].L || a.localeCompare(b);
+    });
+    // Interview-only responders go in their own block below a gap
+    var intRows = [];
+    D.INTERVIEW_MARKS.forEach(function (mk) {
+      if (rows.indexOf(mk.resp) === -1 && intRows.indexOf(mk.resp) === -1) intRows.push(mk.resp);
+    });
+    var rowH = 26, gapH = 34;
+    var W = Math.max(640, wrap.clientWidth);
+    var m = { l: 132, r: 112, t: 26, b: 24 };
+    var H = m.t + (rows.length + intRows.length) * rowH + gapH + m.b;
+    var pw = W - m.l - m.r;
+    var rowY = {};
+    rows.forEach(function (n, r) { rowY[n] = m.t + r * rowH + rowH / 2; });
+    intRows.forEach(function (n, r) { rowY[n] = m.t + rows.length * rowH + gapH + r * rowH + rowH / 2; });
+    var svg = s("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "img",
+      "aria-label": "Each support ticket as a dot, one row per responder. Quiet-phone tickets come from Farlight, The Undertow, Halfmoon and Corporal Ashgrove. Lost-callout tickets come from eleven responders." }, wrap);
+    var tip = tipFor(wrap);
+    var band = pw / DAYS;
+    var x = function (i) { return m.l + band * i + band / 2; };
+    var g = s("g", {}, svg);
+    var bottom = H - m.b;
+    markers(g, x, m.t, bottom, m.t - 8);
+    weekTicks(g, x, bottom, m.t);
+    var sepY = m.t + rows.length * rowH + gapH / 2;
+    s("line", { x1: 0, x2: W, y1: sepY - 6, y2: sepY - 6, "class": "grid" }, g);
+    txt(g, 8, sepY + 9, "Responders of interviewed handlers (no tickets filed)", "anno", "start");
+    var hideOther = document.getElementById("hide-other").checked;
+
+    // Interview rows: lane line, label and summary
+    intRows.forEach(function (name) {
+      var cy = rowY[name];
+      s("line", { x1: m.l, x2: W - m.r, y1: cy, y2: cy, "class": "grid" }, g);
+      txt(g, m.l - 10, cy + 4, name, "rowlabel", "end");
+    });
+
+    // Interview marks: a faint bar for when the handler says it happened, a diamond on the interview date
+    var intSummary = {};
+    D.INTERVIEW_MARKS.forEach(function (mk) {
+      var word = mk.group === "L" ? "lost" : mk.group === "Q" ? "quiet" : "busy";
+      (intSummary[mk.resp] = intSummary[mk.resp] || []).push(word);
+    });
+    function drawIntMarks() {
+    D.INTERVIEW_MARKS.forEach(function (mk) {
+      var cy = rowY[mk.resp];
+      if (mk.range) {
+        var a = x(dayIndex(mk.range[0])) - band / 2, b = x(dayIndex(mk.range[1])) + band / 2;
+        var bar = s("rect", { x: a, y: cy - 4, width: b - a, height: 8, rx: 4, "class": "range m-" + mk.group }, g);
+        var hitR = s("rect", { x: a, y: cy - 9, width: b - a, height: 18, "class": "hit" }, g);
+        bindTip(hitR, tip, "<b>When it happened (approximate)</b><br>" + esc(mk.rangeNote));
+      }
+    });
+    D.INTERVIEW_MARKS.forEach(function (mk) {
+      var cy = rowY[mk.resp];
+      var cx = x(dayIndex(mk.date)) + (mk.offset || 0);
+      var d = "M" + cx + "," + (cy - 7) + "L" + (cx + 7) + "," + cy + "L" + cx + "," + (cy + 7) + "L" + (cx - 7) + "," + cy + "Z";
+      s("path", { d: d, "class": mk.group === "B" ? "diamond busy" : "diamond m-" + mk.group }, g);
+      var hit = s("circle", { cx: cx, cy: cy, r: 10, "class": "hit" }, g);
+      bindTip(hit, tip, "<b>Interview · " + esc(mk.handler) + " · " + dayLabel(dayIndex(mk.date)) + "</b><br>“" + esc(mk.quote) + "”" +
+        (mk.note ? "<br>" + esc(mk.note) : ""));
+    });
+    }
+    Object.keys(intSummary).forEach(function (name) {
+      if (rows.indexOf(name) !== -1) return;
+      txt(g, W - m.r + 10, rowY[name] + 4, intSummary[name].join(", "), null, "start");
+    });
+
+    rows.forEach(function (name, r) {
+      var cy = rowY[name];
+      s("line", { x1: m.l, x2: W - m.r, y1: cy, y2: cy, "class": "grid" }, g);
+      txt(g, m.l - 10, cy + 4, name, "rowlabel", "end");
+      var st = stats[name], parts = [];
+      if (st.Q) parts.push(st.Q + " quiet");
+      if (st.L) parts.push(st.L + " lost");
+      if (intSummary[name]) parts.push("+ interview");
+      txt(g, W - m.r + 10, cy + 4, parts.join(", "), null, "start");
+      // Dots, spread when several land on the same day
+      var byDay = {};
+      D.TICKETS.forEach(function (t) {
+        if (t[2] !== name) return;
+        if (hideOther && t[3] === "O") return;
+        var di = dayIndex(t[1]);
+        (byDay[di] = byDay[di] || []).push(t);
+      });
+      // Draw everything else first so coloured dots sit on top
+      var list = [];
+      Object.keys(byDay).forEach(function (di) {
+        var ts = byDay[di];
+        ts.forEach(function (t, k) { list.push({ t: t, cx: x(+di) + (k - (ts.length - 1) / 2) * 6 }); });
+      });
+      list.sort(function (a, b) { return (a.t[3] === "O" ? 0 : 1) - (b.t[3] === "O" ? 0 : 1); });
+      list.forEach(function (it) {
+        var t = it.t;
+        s("circle", { cx: it.cx, cy: cy, r: 4.5, "class": "dot m-" + t[3] }, g);
+        var hit = s("circle", { cx: it.cx, cy: cy, r: 9, "class": "hit" }, g);
+        bindTip(hit, tip, "<b>#" + t[0] + " · " + dayLabel(dayIndex(t[1])) + "</b><br>" + esc(t[4]) +
+          "<br>" + GNAME[t[3]] + " · " + esc(name) + " (" + esc(D.HANDLER_OF[name] || "") + ")");
+      });
+    });
+    drawIntMarks();
+  }
+
+  function dayTable() {
+    var tb = document.getElementById("day-rows");
+    tb.textContent = "";
+    daily.forEach(function (d, i) {
+      var total = d.L + d.Q + d.F + d.O;
+      if (!total) return;
+      var tr = document.createElement("tr");
+      [dayLabel(i), d.L, d.Q, d.F, d.O, total].forEach(function (v, k) {
+        var c = document.createElement("td");
+        if (k) c.className = "num";
+        c.textContent = String(v);
+        tr.appendChild(c);
+      });
+      tb.appendChild(tr);
+    });
+  }
+
+  var WEEKS = D.PING_WEEKS.map(function (w) { return w[0]; });
+  var REL_WEEK = 6, REL_FRAC = 2 / 7; // 12 Aug is the Wednesday of the week of 10 Aug
+
+  function drawMissed() {
+    var wrap = document.getElementById("missed");
+    wrap.textContent = "";
+    var W = Math.max(640, wrap.clientWidth), H = 220;
+    var m = { l: 40, r: 56, t: 26, b: 24 };
+    var pw = W - m.l - m.r, ph = H - m.t - m.b;
+    var pct = D.PING_WEEKS.map(function (w) { return 100 * w[5] / w[2]; });
+    var svg = s("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "img",
+      "aria-label": "Share of pings missed each week. Between 1 and 3 percent before the release, 21.5 percent in release week, then 17.7, 14.8 and 12.7 percent." }, wrap);
+    var tip = tipFor(wrap);
+    var n = WEEKS.length, step = pw / n;
+    var x = function (i) { return m.l + step * i + step / 2; };
+    var yMax = 25;
+    var y = function (v) { return m.t + ph - (v / yMax) * ph; };
+    var g = s("g", {}, svg);
+    [0, 5, 10, 15, 20, 25].forEach(function (v) {
+      s("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), "class": "grid" }, g);
+      txt(g, m.l - 6, y(v) + 4, v + "%", null, "end");
+    });
+    WEEKS.forEach(function (w, i) { txt(g, x(i), m.t + ph + 16, w, null, "middle"); });
+    var rx = m.l + step * (REL_WEEK + REL_FRAC);
+    s("line", { x1: rx, x2: rx, y1: m.t, y2: m.t + ph, "class": "release" }, g);
+    txt(g, rx - 4, m.t - 8, "4.2 released 12 Aug", "anno", "end");
+    var d = pct.map(function (v, i) { return (i ? "L" : "M") + x(i) + "," + y(v); }).join("");
+    s("path", { d: d, fill: "none", "class": "line-L" }, g);
+    pct.forEach(function (v, i) {
+      var show = i === REL_WEEK || i === n - 1;
+      if (show) {
+        s("circle", { cx: x(i), cy: y(v), r: 4.5, "class": "dot m-L" }, g);
+        txt(g, x(i) + (i === n - 1 ? 10 : 8), y(v) + (i === n - 1 ? 4 : -6), v.toFixed(1) + "%", "anno", "start");
+      }
+      var hit = s("circle", { cx: x(i), cy: y(v), r: 12, "class": "hit" }, g);
+      var w = D.PING_WEEKS[i];
+      bindTip(hit, tip, "<b>Week of " + w[0] + "</b><br>" + w[5] + " of " + w[2] + " pings missed (" + v.toFixed(1) + "%)<br>" +
+        w[3] + " taken, " + w[4] + " turned down<br>" + w[6] + " of " + w[1] + " callouts nobody took");
+    });
+  }
+
+  function drawHeat() {
+    var wrap = document.getElementById("heat");
+    wrap.textContent = "";
+    var names = Object.keys(D.RESP_WEEKS).sort(function (a, b) {
+      var da = D.RESP_WEEKS[a][9] - D.RESP_WEEKS[a][5], db = D.RESP_WEEKS[b][9] - D.RESP_WEEKS[b][5];
+      return da - db || a.localeCompare(b);
+    });
+    var rowH = 24, W = Math.max(640, wrap.clientWidth);
+    var m = { l: 132, r: 76, t: 26, b: 24 };
+    var H = m.t + names.length * rowH + m.b;
+    var pw = W - m.l - m.r, n = WEEKS.length, step = pw / n;
+    var svg = s("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "img",
+      "aria-label": "Pings per responder per week. Vesper, Farlight, The Undertow and Meteor Mite fall from 11 to 14 a week to between 0 and 1 after the release. The Gale, Nightwell, Stormwrack, Sgt. Falkirk and Captain Vantage rise." }, wrap);
+    var tip = tipFor(wrap);
+    var g = s("g", {}, svg);
+    var maxV = 0;
+    names.forEach(function (nm) { D.RESP_WEEKS[nm].forEach(function (v) { maxV = Math.max(maxV, v); }); });
+    WEEKS.forEach(function (w, i) { txt(g, m.l + step * i + step / 2, m.t + names.length * rowH + 16, w, null, "middle"); });
+    names.forEach(function (nm, r) {
+      var cy = m.t + r * rowH;
+      txt(g, m.l - 10, cy + rowH / 2 + 4, nm, "rowlabel", "end");
+      D.RESP_WEEKS[nm].forEach(function (v, i) {
+        var cell = s("rect", { x: m.l + step * i + 1, y: cy + 1, width: step - 2, height: rowH - 2, rx: 3, "class": "heatcell" }, g);
+        cell.setAttribute("fill-opacity", (0.06 + 0.94 * v / maxV).toFixed(2));
+        var hit = s("rect", { x: m.l + step * i, y: cy, width: step, height: rowH, "class": "hit" }, g);
+        bindTip(hit, tip, "<b>" + esc(nm) + " · week of " + WEEKS[i] + "</b><br>" + v + " ping" + (v === 1 ? "" : "s") +
+          ", " + D.RESP_MISSED[nm][i] + " missed");
+      });
+      var a = D.RESP_WEEKS[nm][5], b = D.RESP_WEEKS[nm][9];
+      txt(g, W - m.r + 10, cy + rowH / 2 + 4, a + " → " + b, b - a <= -5 ? "anno" : null, "start");
+    });
+    var rx = m.l + step * (REL_WEEK + REL_FRAC);
+    s("line", { x1: rx, x2: rx, y1: m.t - 4, y2: m.t + names.length * rowH, "class": "release" }, g);
+    txt(g, rx - 4, m.t - 8, "4.2 released 12 Aug", "anno", "end");
+  }
+
+  function pingTables() {
+    var tb = document.getElementById("pingweek-rows");
+    tb.textContent = "";
+    D.PING_WEEKS.forEach(function (w) {
+      var tr = document.createElement("tr");
+      [w[0], w[1], w[2], w[3], w[4], w[5], (100 * w[5] / w[2]).toFixed(1) + "%", w[6]].forEach(function (v, k) {
+        var c = document.createElement("td");
+        if (k) c.className = "num";
+        c.textContent = String(v);
+        tr.appendChild(c);
+      });
+      tb.appendChild(tr);
+    });
+    var hd = document.getElementById("respweek-head");
+    var hr = document.createElement("tr");
+    ["Responder"].concat(WEEKS).forEach(function (h, k) { var th = document.createElement("th"); if (k) th.className = "num"; th.textContent = h; hr.appendChild(th); });
+    hd.appendChild(hr);
+    var rb = document.getElementById("respweek-rows");
+    Object.keys(D.RESP_WEEKS).sort().forEach(function (nm) {
+      var tr = document.createElement("tr");
+      [nm].concat(D.RESP_WEEKS[nm]).forEach(function (v, k) { var c = document.createElement("td"); if (k) c.className = "num"; c.textContent = String(v); tr.appendChild(c); });
+      rb.appendChild(tr);
+    });
+  }
+
+  // Rebuild each responder's recent-acceptance score week by week (rules from history.py / config.py)
+  var CREDIT = 0.08, PENALTY = 0.12;
+  function scoreWeeks(seq) {
+    var sc = 0.5, out = [];
+    seq.split("|").forEach(function (wk) {
+      var start = sc, t = 0, d = 0, mm = 0;
+      for (var i = 0; i < wk.length; i++) {
+        var c = wk[i];
+        if (c === "T") t++; else if (c === "D") d++; else mm++;
+        sc = Math.max(0, Math.min(1, sc + (c === "T" ? CREDIT : -PENALTY)));
+      }
+      out.push({ start: start, end: sc, t: t, d: d, m: mm });
+    });
+    return out;
+  }
+
+  function drawScores() {
+    var holder = document.getElementById("scores");
+    holder.textContent = "";
+    var names = Object.keys(D.RESP_SEQ).sort(function (a, b) {
+      var da = D.RESP_WEEKS[a][9] - D.RESP_WEEKS[a][5], db = D.RESP_WEEKS[b][9] - D.RESP_WEEKS[b][5];
+      return da - db || a.localeCompare(b);
+    });
+    var maxP = 0;
+    names.forEach(function (nm) { D.RESP_WEEKS[nm].forEach(function (v) { maxP = Math.max(maxP, v); }); });
+    maxP = Math.ceil(maxP / 5) * 5;
+    names.forEach(function (nm) {
+      var wk = scoreWeeks(D.RESP_SEQ[nm]);
+      var card = document.createElement("div");
+      card.className = "mcard";
+      var h = document.createElement("h4"); h.textContent = nm; card.appendChild(h);
+      var sum = document.createElement("div"); sum.className = "msum";
+      sum.textContent = "Score " + wk[5].end.toFixed(2) + " → " + wk[9].end.toFixed(2) + " · pings " + D.RESP_WEEKS[nm][5] + " → " + D.RESP_WEEKS[nm][9];
+      card.appendChild(sum);
+      holder.appendChild(card);
+      var W = Math.max(200, card.clientWidth - 20), barH = 64, gap = 10, scH = 40, H = barH + gap + scH + 14;
+      var svg = s("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "img",
+        "aria-label": nm + ": pings per week " + D.RESP_WEEKS[nm].join(", ") + ". Reconstructed score at the end of each week " + wk.map(function (w) { return w.end.toFixed(2); }).join(", ") + "." }, card);
+      var tip = tipFor(card);
+      var band = W / WEEKS.length, bw = Math.min(14, band - 4);
+      var yb = function (v) { return barH - (v / maxP) * barH; };
+      var ys = function (v) { return barH + gap + scH - v * scH; };
+      var g = s("g", {}, svg);
+      s("line", { x1: 0, x2: W, y1: barH, y2: barH, "class": "base" }, g);
+      s("line", { x1: 0, x2: W, y1: ys(1), y2: ys(1), "class": "grid" }, g);
+      s("line", { x1: 0, x2: W, y1: ys(0), y2: ys(0), "class": "grid" }, g);
+      var rx = band * (REL_WEEK + REL_FRAC);
+      s("line", { x1: rx, x2: rx, y1: 0, y2: ys(0), "class": "release" }, g);
+      wk.forEach(function (w, i) {
+        var cx = band * i + band / 2, base = 0;
+        var parts = [["T", w.t], ["D", w.d], ["M", w.m]].filter(function (p) { return p[1] > 0; });
+        parts.forEach(function (p, j) {
+          var y0 = yb(base) - (j > 0 ? 2 : 0), y1 = yb(base + p[1]);
+          if (y0 > y1) s("rect", { x: cx - bw / 2, y: y1, width: bw, height: y0 - y1, rx: j === parts.length - 1 ? Math.min(2, (y0 - y1) / 2) : 0, "class": "m-" + p[0] }, g);
+          base += p[1];
+        });
+      });
+      var pts = [{ x: 0, v: wk[0].start }].concat(wk.map(function (w, i) { return { x: band * (i + 1), v: w.end }; }));
+      s("path", { d: pts.map(function (p, i) { return (i ? "L" : "M") + p.x + "," + ys(p.v); }).join(""), "class": "score-line" }, g);
+      txt(g, -3, ys(1) + 3, "1", null, "end");
+      txt(g, -3, ys(0) + 3, "0", null, "end");
+      txt(g, 0, H - 1, WEEKS[0], null, "start");
+      txt(g, W, H - 1, WEEKS[WEEKS.length - 1], null, "end");
+      wk.forEach(function (w, i) {
+        var hit = s("rect", { x: band * i, y: 0, width: band, height: ys(0), "class": "hit" }, g);
+        var nominal = CREDIT * w.t - PENALTY * (w.d + w.m);
+        var html = "<b>" + esc(nm) + " · week of " + WEEKS[i] + "</b><br>" + (w.t + w.d + w.m) + " pings: " + w.t + " taken, " + w.d + " turned down, " + w.m + " missed<br>" +
+          "+0.08 × " + w.t + " − 0.12 × " + (w.d + w.m) + " = " + (nominal >= 0 ? "+" : "") + nominal.toFixed(2) +
+          "<br>Score " + w.start.toFixed(2) + " → " + w.end.toFixed(2) + (Math.abs((w.end - w.start) - nominal) > 0.005 ? " (held between 0 and 1)" : "");
+        bindTip(hit, tip, html);
+      });
+    });
+  }
+
+  function drawRank() {
+    var holder = document.getElementById("rank");
+    holder.textContent = "";
+    var OLD = { p: 0.45, s: 0.40 }, NEW = { p: 0.60, s: 0.25 }, HORIZON = 45, XMAX = 0.85;
+    D.RANK_AREAS.forEach(function (A) {
+      var card = document.createElement("div");
+      card.className = "mcard";
+      var h = document.createElement("h4"); h.textContent = A.area; card.appendChild(h);
+      var sum = document.createElement("div"); sum.className = "msum";
+      sum.textContent = A.local + " lives here. Asked first: " + A.firstBefore[A.local] + " times before 12 Aug, " + A.firstAfter[A.local] + " from 24 Aug.";
+      card.appendChild(sum);
+      holder.appendChild(card);
+      var tip = tipFor(card);
+      var names = Object.keys(A.est);
+      var W = Math.max(340, card.clientWidth - 20), labW = 96, rightW = 58, rowH = 34, top = 18;
+      var H = top + names.length * rowH + 6;
+      var svg = s("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "img",
+        "aria-label": A.area + ": ranking points for each responder before and after the release. " + A.local + " led before and falls below every rival after." }, card);
+      var g = s("g", {}, svg);
+      var bw = W - labW - rightW - 40;
+      var x = function (v) { return labW + (v / XMAX) * bw; };
+      txt(g, W, 10, "first: before → after", null, "end");
+      [0, 0.25, 0.5, 0.75].forEach(function (v) {
+        s("line", { x1: x(v), x2: x(v), y1: top - 4, y2: H - 4, "class": "grid" }, g);
+      });
+      names.forEach(function (nm, r) {
+        var y0 = top + r * rowH;
+        var seq = scoreWeeks(D.RESP_SEQ[nm]);
+        var scOld = seq[5].end, scNew = seq[9].end;
+        var prox = Math.max(0, 1 - A.est[nm] / HORIZON);
+        txt(g, labW - 8, y0 + 16, nm, nm === A.local ? "local" : "rowname", "end");
+        [[OLD, scOld, "early Aug, old weights", true, y0 + 2], [NEW, scNew, "late Aug, new weights", false, y0 + 15]].forEach(function (b) {
+          var wts = b[0], sc = b[1], yy = b[4], hh = 11;
+          var pv = wts.p * prox, sv = wts.s * sc, total = pv + sv;
+          s("rect", { x: x(0), y: yy, width: Math.max(0, x(pv) - x(0)), height: hh, "class": "m-P" + (b[3] ? " faded" : "") }, g);
+          if (sv > 0.004) s("rect", { x: x(pv) + 2, y: yy, width: Math.max(0, x(pv + sv) - x(pv) - 2), height: hh, rx: 2, "class": "m-S" + (b[3] ? " faded" : "") }, g);
+          txt(g, x(total) + 5, yy + 9, total.toFixed(2), b[3] ? null : "anno", "start");
+          var hit = s("rect", { x: labW, y: yy - 1, width: bw + 34, height: hh + 2, "class": "hit" }, g);
+          bindTip(hit, tip, "<b>" + esc(nm) + " · " + esc(A.area) + " · " + b[2] + "</b><br>" +
+            "Proximity " + wts.p.toFixed(2) + " × (1 − " + A.est[nm] + "/45) = " + pv.toFixed(2) +
+            "<br>Score " + wts.s.toFixed(2) + " × " + sc.toFixed(2) + " = " + sv.toFixed(2) +
+            "<br><b>Total " + total.toFixed(2) + "</b> (capability not included)" +
+            "<br>System estimate " + A.est[nm] + " min, real " + A.actual[nm] + " min");
+        });
+        txt(g, W, y0 + 16, A.firstBefore[nm] + " → " + A.firstAfter[nm], nm === A.local ? "anno" : null, "end");
+      });
+    });
+  }
+
+  function drawAll() { drawDaily(); drawLanes(); drawMissed(); drawHeat(); drawScores(); drawRank(); }
+  pingTables();
+  dayTable();
+  drawAll();
+  document.getElementById("hide-other").addEventListener("change", drawAll);
+  var timer;
+  window.addEventListener("resize", function () { clearTimeout(timer); timer = setTimeout(drawAll, 150); });
+})();
+</script>

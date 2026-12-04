@@ -26,4 +26,9 @@ certification. Everything in it is a fictional teaching scenario.
 
 ## Working context
 
-_You'll fill this in during Module 1._
+- Release 4.2 (12 Aug) cut the ping wait from 90 to 60 seconds and reweighted ranking (proximity 0.45 → 0.60, recent acceptance 0.40 → 0.25). No written rationale exists; Marcus's 14 Aug question about it is still unanswered.
+- Ping data (rook-database): missed pings went from 1–3% a week to 21.5% in release week and were 13% by end of August. Vesper, Farlight, The Undertow and Meteor Mite fell from 11–14 pings a week to 0–1, skipped even in their own areas, while The Gale, Nightwell and Stormwrack picked up the work.
+- Support tickets (155): lost-callout complaints start on release day from 11 of 12 handlers; quiet-phone complaints start 17 Aug from four handlers. Tickets missed Vesper and Meteor Mite, the hardest hit; only the interviews (Dot, Kip) caught them.
+- Working hypothesis, unconfirmed: the 60-second wait caused the misses, and the score rule (+0.08 taken, −0.12 missed or declined, no reset) drove the four to zero, which costs as much rank as being about 19 minutes further away. Needs answer times and stored scores from engineering.
+- Still open: Availability Confidence was committed for 4.2 but didn't ship; travel-time estimates are 26–32 minutes too long for Vesper, The Gale and Sgt. Falkirk.
+- Work so far is in 02-super-hearing: interview-synthesis.html (findings, charts, evidence), strategy-one-pager.html (staged plan) and dispatch-4-2-hype.mp4.
