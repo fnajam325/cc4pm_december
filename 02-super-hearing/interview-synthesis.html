@@ -439,6 +439,7 @@ footer { font-size: 13px; color: var(--muted); }
           <tr><td>No ranking scores</td><td>We see who was asked first, not the scores that put them there.</td></tr>
           <tr><td>Only handlers who write in</td><td>Twelve handlers filed tickets. The ping data shows Vesper and Meteor Mite were hit hardest, and neither handler filed one.</td></tr>
           <tr><td>Ticket groups come from subject lines</td><td>I read 67 of the 155 tickets in full. Counts per group are approximate.</td></tr>
+          <tr><td>No real-time location</td><td>Ranking uses one fixed travel-time estimate per responder and area, not where a responder is when a ping goes out. Estimates are 26–32 minutes too long for Vesper, The Gale and Sgt. Falkirk, and we don't know what they're based on. Any live location would have to respect responder confidentiality (Security Policy 4.1).</td></tr>
           <tr><td>No cause</td><td>Neither source explains why callouts vanish or why four responders went quiet.</td></tr>
           <tr><td>Interviews scoped to the console redesign</td><td>Callout-loss and workload topics came up mostly through probing or on handlers' own initiative.</td></tr>
           <tr><td>Excerpts, not full transcripts</td><td>Other relevant remarks may be in the omitted parts of the interviews.</td></tr>
@@ -815,6 +816,7 @@ var DATA = {
     { q: "Did the 60-second wait cause the misses?", why: "Misses jumped on release day, when the wait was cut from 90 to 60 seconds. The ping data has no answer times, so we can't see how many answers would have landed between 60 and 90 seconds.", needs: "Answer times from engineering or the phone app.", tag: "F1" },
     { q: "Why did these four miss so many in release week?", why: "Each missed 4–5 pings that week against at most one a week before. Their travel estimates are accurate and their areas still have work.", needs: "Answer times, and anything that sets these four apart (phone, habits, shifts).", tag: "F3" },
     { q: "Is the ranking keeping them down?", why: "After release week they were rarely asked first, even in their own areas. The routing code takes 0.12 off for a missed or turned-down ping, adds only 0.08 for a taken one, and never resets. That would turn one bad week into a lasting drop. Rebuilding the score from the ping data with those rules puts all four at zero by late August, but that is a reconstruction.", needs: "Rook's stored scores over time, and the staff engineer who built the ranking.", tag: "F3" },
+    { q: "How well does Dispatch match the closest responder to a call?", why: "Proximity is now 60% of rank but comes from fixed travel-time estimates, not live location, and some estimates are 26–32 minutes off. Handlers complained in July about pings for jobs forty minutes away.", needs: "What the estimates are based on, from the staff engineer, and a check against Security Policy 4.1 before considering live location.", tag: "F17" },
     { q: "Is the recovery real?", why: "Acceptance is back to 73%, but the four quiet responders got three pings between them in the last week.", needs: "Acceptance reported per responder.", tag: "F16" }
   ]
 };
