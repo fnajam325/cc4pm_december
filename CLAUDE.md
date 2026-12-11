@@ -65,3 +65,11 @@ _Added in Module 2 (wiki, support tickets and ping data now read):_
 - **[Guess]** The 60-second wait caused the release-week misses, and the score rule then drove the four to zero, which costs as much rank as being about 19 minutes further away. Needs answer times and stored scores from engineering.
 - Still open: Availability Confidence was committed for 4.2 but didn't ship. Travel-time estimates are 26–32 minutes too long for Vesper, The Gale and Sgt. Falkirk.
 - Module 2 work is in `02-super-hearing`: interview-synthesis.html (findings, charts, evidence), strategy-one-pager.html (staged plan) and dispatch-4-2-hype.mp4.
+
+_Added in Module 4 (routing code read, responder profiles and hypotheses built):_
+- **[Fact]** The only three responders who can fly (Vesper, The Gale, Sgt. Falkirk) are the three with travel estimates 26–32 minutes too long; `availability.py` says estimates are "based on the road network". Halfmoon and Corporal Ashgrove dipped mostly because their areas got fewer callouts, not because of the ranking.
+- **[Fact]** No arrival or outcome is recorded. Estimated time to arrive (dispatch time plus average real travel) rose from 4.7 to 7.0 minutes a week; slowest 10% 5.5 to about 15; Old Town 2.4 to 13.0, Harborside 5.4 to 13.9.
+- **[Fact]** Code details that matter: scores are kept in memory only (`_scores = {}` in history.py), so a deploy or restart may reset them; the 60-second timer starts when the push is sent; the score penalty dates from 2019, and 4.2's weights softened it (a zero score cost about 40 minutes of distance before, about 19 now).
+- **[Fact]** There is no written 4.2 spec. The code matches the one-line roadmap items, except Availability Confidence, which was never built.
+- **[Guess]** Ranked hypotheses after a simulated stakeholder review: #1 the 60-second wait caused the misses, #2 the score rule kept four responders down, #3 something specific to those four, #4 the harm was flagged but not acted on, #5 road estimates misjudge flyers. Step 0 before any fix: save the scores and log deploys.
+- Pages: `02-super-hearing/hypotheses.html`, `02-super-hearing/responder-profiles.html`, `04-x-ray-vision/code-tour.html`.
