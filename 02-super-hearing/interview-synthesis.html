@@ -153,6 +153,15 @@ blockquote cite { display: block; margin-top: 2px; font-style: normal; font-size
 .legend svg { vertical-align: -2px; margin-right: 6px; }
 .line-L { stroke: var(--s-lost); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .heatcell { fill: var(--accent); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(11em, 1fr)); gap: 10px; }
+.tile { background: var(--bg); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+.tile .v { font: 700 24px var(--font-display); white-space: nowrap; }
+.tile .k { font-size: 12px; color: var(--muted); }
+.line-avg { stroke: var(--fg); stroke-width: 2; fill: none; stroke-linejoin: round; }
+.line-p90 { stroke: var(--s-lost); stroke-width: 2; fill: none; stroke-linejoin: round; }
+.dot-before { fill: var(--muted); }
+.dot-after { fill: var(--s-lost); }
+.dot-after.flat { fill: var(--muted); opacity: .6; }
 .m-T { fill: var(--s-other); }
 .m-D { fill: var(--muted); }
 .m-M { fill: var(--s-lost); }
@@ -220,7 +229,7 @@ footer { font-size: 13px; color: var(--muted); }
 
   <section id="bottom-line">
     <div class="bottom">
-      <div><span class="eyebrow">What we believe</span><p>Missed pings jumped from 1–3% to 21.5% on release and are still 13%. Four responders who missed heavily that week have since been pushed out: from 11–14 pings a week to almost none, even in their own areas.</p></div>
+      <div><span class="eyebrow">What we believe</span><p>Missed pings jumped from 1–3% to 21.5% on release and are still 13%. Four responders who missed heavily that week have since been pushed out: from 11–14 pings a week to almost none, even in their own areas. Responders now likely take longer to arrive: about 7 minutes on average, up from under 5, and nearly 15 for the slowest 10%.</p></div>
       <div><span class="eyebrow">How sure we are</span><p>Sure of what happened: the ping data measures it. Not sure why. The data has no answer times or ranking scores, so the link to the 60-second wait and the scoring is inference.</p></div>
       <div><span class="eyebrow">What to do next</span><p>Ask engineering for answer times and the four's acceptance scores, and take this to the staff engineer. Don't read the recovering acceptance rate as a fix. Any change must not bring back July's far-away pings.</p></div>
     </div>
@@ -290,6 +299,16 @@ footer { font-size: 13px; color: var(--muted); }
   <section id="pings">
     <h2>What the ping data shows</h2>
     <p class="sub">All 1,696 pings and 1,319 callouts, 29 Jun to 6 Sep 2026, from the pings and callouts tables. Weeks start on Monday, so the week of 10 Aug includes two days before the release.</p>
+
+    <div class="viz" id="arrival">
+      <h3>How long until someone gets there</h3>
+      <p class="note">The data doesn't record when a responder arrived, so this is an estimate: time from the callout to the ping that was taken, plus that responder's real average travel time to the callout's area (travel_times). Release 4.2 weighted distance more heavily, yet the estimated time to arrive went up.</p>
+      <div class="tiles" id="arrival-tiles"></div>
+      <div class="vizwrap" id="arrive-weekly"></div>
+      <h3 style="margin-top:8px">Estimated time to arrive, by area: before vs after 12 Aug</h3>
+      <p class="note">Grey dot: 29 Jun–11 Aug. Blue dot: 12 Aug–6 Sep, where the time rose by more than 2 minutes. Old Town, Harborside and Uptown are the areas whose usual responders were cut off.</p>
+      <div class="vizwrap" id="arrive-areas"></div>
+    </div>
 
     <div class="viz">
       <h3>Share of pings missed each week</h3>
@@ -439,6 +458,7 @@ footer { font-size: 13px; color: var(--muted); }
           <tr><td>No ranking scores</td><td>We see who was asked first, not the scores that put them there.</td></tr>
           <tr><td>Only handlers who write in</td><td>Twelve handlers filed tickets. The ping data shows Vesper and Meteor Mite were hit hardest, and neither handler filed one.</td></tr>
           <tr><td>Ticket groups come from subject lines</td><td>I read 67 of the 155 tickets in full. Counts per group are approximate.</td></tr>
+          <tr><td>No arrival or outcome data</td><td>Nothing records when a responder got there or how the incident ended. Arrival times on this page are estimates from dispatch time plus average travel time.</td></tr>
           <tr><td>No real-time location</td><td>Ranking uses one fixed travel-time estimate per responder and area, not where a responder is when a ping goes out. Estimates are 26–32 minutes too long for Vesper, The Gale and Sgt. Falkirk, and we don't know what they're based on. Any live location would have to respect responder confidentiality (Security Policy 4.1).</td></tr>
           <tr><td>No cause</td><td>Neither source explains why callouts vanish or why four responders went quiet.</td></tr>
           <tr><td>Interviews scoped to the console redesign</td><td>Callout-loss and workload topics came up mostly through probing or on handlers' own initiative.</td></tr>
@@ -475,7 +495,7 @@ var DATA = {
 
   // Which group each finding sits in on the board
   AREAS: ["Callouts: who gets pinged and whether they can answer", "Console and alerts", "Context: how handlers work and what they do about it", "Out of scope"],
-  AREA_OF: { F1: 0, F3: 0, F15: 0, F16: 0, F11: 0, F17: 0, F18: 0, F2: 1, F4: 1, F5: 1, F6: 1, F7: 1, F12: 1, F13: 1, F14: 1, F8: 2, F9: 2, F10: 2, X1: 3 },
+  AREA_OF: { F19: 0, F1: 0, F3: 0, F15: 0, F16: 0, F11: 0, F17: 0, F18: 0, F2: 1, F4: 1, F5: 1, F6: 1, F7: 1, F12: 1, F13: 1, F14: 1, F8: 2, F9: 2, F10: 2, X1: 3 },
 
   // Every ticket: [number, date (MM-DD, 2026), responder, group, subject]. Groups: L lost callout, Q quiet phone, F filters, O everything else.
   TICKETS: [[3001,"06-29","The Longcast","O","Equipment catalog search"],[3002,"06-30","Sgt. Falkirk","O","Coverage view does not print well"],[3003,"07-01","The Drift","O","Notes field cuts off"],[3004,"07-02","The Undertow","O","Spare mask on back order"],[3005,"07-04","Stormwrack","O","Ring road ping"],[3006,"07-04","Corporal Ashgrove","F","Please save my filter settings"],[3007,"07-05","Farlight","O","Bulk callout — how does it work?"],[3008,"07-06","The Longcast","O","Repeated notification"],[3009,"07-06","Ironvale","O","Handler handover notes"],[3010,"07-07","Stormwrack","O","Map in the incident view is out of date"],[3011,"07-08","Halfmoon","O","Training for a new handler"],[3012,"07-09","Ironvale","O","Pings overnight"],[3013,"07-10","Nightwell","O","Boot resole taking too long"],[3014,"07-11","Stormwrack","O","Television mast job"],[3015,"07-11","Cindermark","F","Filters reset every time I open the console"],[3016,"07-13","The Longcast","O","Text on status badges is too small"],[3017,"07-14","The Drift","O","Reason for declining"],[3018,"07-14","The Undertow","O","Missed one while out of signal"],[3019,"07-14","The Drift","O","Responder list sorting"],[3020,"07-15","Nightwell","O","Same ping arrived twice"],[3021,"07-15","Corporal Ashgrove","O","Keyboard shortcuts"],[3022,"07-16","Nightwell","O","Dark mode for the console"],[3023,"07-18","The Undertow","O","Capability tags jump around"],[3024,"07-19","Cindermark","O","Console logs me out too often"],[3025,"07-20","Farlight","O","Vest plate replacement"],[3026,"07-21","Sgt. Falkirk","O","Grapple line retracts at wrong speed in cold weather"],[3027,"07-23","Halfmoon","O","Question about billing"],[3028,"07-23","Ironvale","O","Capability tag missing"],[3029,"07-24","Stormwrack","O","Coverage report export has the wrong times"],[3030,"07-27","The Undertow","O","Responder detail panel covers the map"],[3031,"07-28","Farlight","O","Cold-weather gloves wearing through"],[3032,"07-29","Stormwrack","O","Incident feed scrolls back to the top"],[3033,"07-29","Corporal Ashgrove","O","Dark mode, again"],[3034,"07-30","Stormwrack","O","Flooded underpass"],[3035,"07-30","The Drift","O","Request: show when gear is due back"],[3036,"08-01","Ironvale","O","Area in the ping"],[3037,"08-01","Nightwell","O","Same alert sound for everything"],[3038,"08-02","The Longcast","O","Field failure report — no reply"],[3039,"08-04","The Drift","O","Turned one down by accident"],[3040,"08-04","Ironvale","O","Push notifications unreliable on older phones"],[3041,"08-05","Halfmoon","O","Request: mark a responder as on leave"],[3042,"08-06","The Drift","O","Unavailable on Wednesday evenings"],[3043,"08-07","Sgt. Falkirk","O","Wrong size delivered"],[3044,"08-07","Cindermark","O","Capability tag legend hard to find"],[3045,"08-09","Cindermark","O","Gear delivered to the wrong office"],[3046,"08-09","Corporal Ashgrove","O","Screen reader support"],[3047,"08-10","Ironvale","O","Double notifications"],[3048,"08-11","Ironvale","O","Crew asking who is coming"],[3049,"08-12","The Drift","L","Ping moved on while The Drift was reaching for the phone"],[3050,"08-12","Sgt. Falkirk","F","Filter remembered on the wrong computer"],[3051,"08-13","Captain Vantage","L","Callout moved on before he could answer"],[3052,"08-13","The Drift","F","Filters reset after update"],[3053,"08-13","The Longcast","O","Console slow on Monday mornings"],[3054,"08-14","Nightwell","F","Filters saved but the wrong ones"],[3055,"08-14","Sgt. Falkirk","L","Gone before he could answer"],[3056,"08-14","Sgt. Falkirk","L","It vanished before he could swipe"],[3057,"08-14","Farlight","O","Password reset email slow"],[3058,"08-14","Halfmoon","O","Availability window when traveling"],[3059,"08-15","The Undertow","O","Can I export The Undertow's history?"],[3060,"08-15","Ironvale","L","Lost one yesterday morning"],[3061,"08-15","Ironvale","O","Second handler access"],[3062,"08-15","Sgt. Falkirk","O","Maintenance booked on a bad day"],[3063,"08-16","Halfmoon","L","Ping moved on while Halfmoon was reaching for the phone"],[3064,"08-16","Nightwell","L","Nightwell lost a ping she was answering"],[3065,"08-16","Ironvale","O","Maintenance reminder came after the date"],[3066,"08-16","The Longcast","O","Console tab title"],[3067,"08-16","Stormwrack","O","Cannot change Stormwrack's phone number"],[3068,"08-17","Farlight","Q","Farlight's phone has not gone off in 3 days"],[3069,"08-18","Nightwell","F","Filter badge hard to see"],[3070,"08-18","Stormwrack","F","Thank you for saving filters"],[3071,"08-18","Corporal Ashgrove","O","Requisition waiting on approval for over a week"],[3072,"08-18","Halfmoon","F","Filters went back to default"],[3073,"08-19","Ironvale","L","Gone before she could answer"],[3074,"08-19","Farlight","F","Saved filters — how do I clear them?"],[3075,"08-19","Cindermark","O","Profile photo will not update"],[3076,"08-19","The Drift","O","Notes for the next handler"],[3077,"08-19","The Undertow","O","Request: show when gear is due back"],[3078,"08-20","Corporal Ashgrove","Q","Nothing for Corporal Ashgrove in three days"],[3079,"08-20","Farlight","Q","Hardly anything for Farlight this week"],[3080,"08-20","Ironvale","O","Console showed everyone this morning"],[3081,"08-20","The Undertow","Q","Hardly anything for The Undertow this week"],[3082,"08-21","Nightwell","O","Vest plate replacement"],[3083,"08-21","The Undertow","O","Question about billing"],[3084,"08-21","Cindermark","F","Clear all filters"],[3085,"08-21","Stormwrack","L","It vanished before he could swipe"],[3086,"08-22","Cindermark","L","It vanished before he could swipe"],[3087,"08-22","Stormwrack","O","Waiting for a reset email"],[3088,"08-22","The Undertow","Q","The Undertow much quieter than usual"],[3089,"08-22","Farlight","Q","Farlight much quieter than usual"],[3090,"08-23","Halfmoon","O","Sort responders by name"],[3091,"08-23","Corporal Ashgrove","Q","Hardly anything for Corporal Ashgrove this week"],[3092,"08-23","Farlight","O","Responder detail panel covers the map"],[3093,"08-23","The Longcast","F","Filters missing on my other computer"],[3094,"08-23","Halfmoon","Q","Hardly anything for Halfmoon this week"],[3095,"08-24","The Drift","O","Where is the capability tag key?"],[3096,"08-24","The Undertow","Q","The Undertow's phone has been silent for three days"],[3097,"08-24","Farlight","Q","Still very quiet for Farlight"],[3098,"08-25","Sgt. Falkirk","O","Notes field cuts off"],[3099,"08-25","The Longcast","L","Ping moved on while The Longcast was reaching for the phone"],[3100,"08-25","Corporal Ashgrove","O","Grapple line retracts at wrong speed in cold weather"],[3101,"08-25","Nightwell","O","Cold-weather gloves wearing through"],[3102,"08-25","Sgt. Falkirk","O","Feed jumps on new incidents"],[3103,"08-25","The Undertow","O","Catalog search returns too much"],[3104,"08-26","The Undertow","Q","Nothing coming through for The Undertow"],[3105,"08-26","Corporal Ashgrove","Q","Corporal Ashgrove much quieter than usual"],[3106,"08-26","Halfmoon","Q","Halfmoon much quieter than usual"],[3107,"08-26","Farlight","Q","Nothing coming through for Farlight"],[3108,"08-26","The Longcast","F","Filters, thanks"],[3109,"08-27","The Drift","O","Field failure report — no reply"],[3110,"08-27","Cindermark","O","Lenses sent to Cornwall again"],[3111,"08-28","Farlight","Q","Is Farlight still on the list?"],[3112,"08-28","The Undertow","Q","Still very quiet for The Undertow"],[3113,"08-28","Halfmoon","O","Dark theme for night shifts"],[3114,"08-28","Corporal Ashgrove","O","Can I export Corporal Ashgrove's history?"],[3115,"08-28","Farlight","O","Signed out during quiet stretches"],[3116,"08-29","Halfmoon","Q","Still very quiet for Halfmoon"],[3117,"08-29","Ironvale","O","Maintenance booked on a bad day"],[3118,"08-29","Farlight","L","First one in 5 days and she missed it"],[3119,"08-29","The Undertow","O","Wrong size delivered"],[3120,"08-30","The Undertow","Q","Is The Undertow still on the list?"],[3121,"08-30","Cindermark","L","Lost one last night"],[3122,"08-30","Farlight","Q","Hardly anything for Farlight this week"],[3123,"08-30","Ironvale","F","Shared computer shows the last person's filters"],[3124,"08-30","Stormwrack","O","Availability window when traveling"],[3125,"08-30","Cindermark","O","Request for dark mode"],[3126,"08-30","Corporal Ashgrove","Q","Corporal Ashgrove's pings are creeping down"],[3127,"08-31","Corporal Ashgrove","O","Shortcuts, follow-up"],[3128,"09-01","Farlight","Q","Farlight asked me to pass this on"],[3129,"09-01","The Undertow","Q","The Undertow asked me to pass this on"],[3130,"09-01","The Drift","O","Boot resole taking too long"],[3131,"09-01","Nightwell","L","Lost one this morning"],[3132,"09-01","Stormwrack","F","Active filter easy to miss"],[3133,"09-01","Halfmoon","O","Spare mask on back order"],[3134,"09-02","Farlight","O","Maintenance reminder came after the date"],[3135,"09-02","Sgt. Falkirk","O","Different sounds for alerts"],[3136,"09-02","Nightwell","O","Requisition waiting on approval for over a week"],[3137,"09-03","Halfmoon","Q","Hardly anything for Halfmoon this week"],[3138,"09-03","Farlight","Q","Farlight's phone has not gone off in 6 days"],[3139,"09-03","The Undertow","Q","The Undertow's phone has not gone off in 7 days"],[3140,"09-03","The Drift","O","Cannot change The Drift's phone number"],[3141,"09-03","The Longcast","O","Monday slowdown continues"],[3142,"09-04","The Undertow","F","Filters gone again"],[3143,"09-04","Corporal Ashgrove","Q","Hardly anything for Corporal Ashgrove this week"],[3144,"09-04","Nightwell","O","Profile photo will not update"],[3145,"09-04","Corporal Ashgrove","O","Screen reader buttons, follow-up"],[3146,"09-05","The Undertow","Q","Nothing coming through for The Undertow"],[3147,"09-05","Farlight","Q","Nothing coming through for Farlight"],[3148,"09-05","The Undertow","L","First one in 9 days and he missed it"],[3149,"09-05","Stormwrack","O","Second handler access"],[3150,"09-06","Sgt. Falkirk","O","Engaged and available look alike"],[3151,"09-06","Ironvale","O","Request: mark a responder as on leave"],[3152,"09-07","Halfmoon","O","Another new handler starting"],[3153,"09-07","The Undertow","Q","Hardly anything for The Undertow this week"],[3154,"09-07","The Longcast","O","Old road layout on the map"],[3155,"09-07","Halfmoon","Q","Halfmoon still below normal"]],
@@ -566,6 +586,19 @@ var DATA = {
       firstAfter: { "The Undertow": 2, "Stormwrack": 10, "Ironvale": 7, "The Drift": 2 } }
   ],
 
+  // Estimated time to arrive per week: [week, avg minutes, slowest 10% (90th percentile), callouts nobody took, callouts]
+  ARRIVE_WEEKS: [
+    ["29 Jun", 4.63, 5.5, 9, 141], ["6 Jul", 4.73, 5.6, 8, 139], ["13 Jul", 4.70, 5.6, 5, 138], ["20 Jul", 4.69, 5.5, 12, 144],
+    ["27 Jul", 4.71, 5.6, 5, 137], ["3 Aug", 4.65, 5.5, 4, 138], ["10 Aug", 5.08, 6.4, 14, 110], ["17 Aug", 6.24, 13.2, 17, 121],
+    ["24 Aug", 6.85, 14.6, 16, 124], ["31 Aug", 7.03, 14.9, 7, 127]
+  ],
+  // Estimated time to arrive by area, before 12 Aug vs from 12 Aug (minutes)
+  AREA_ARRIVE: [
+    ["Old Town", 2.4, 13.0], ["Harborside", 5.4, 13.9], ["Uptown", 5.3, 8.3], ["Midtown", 5.4, 5.7], ["Lakeshore", 5.3, 5.6],
+    ["Hillcrest", 5.3, 5.5], ["Mill District", 5.3, 5.5], ["Northfield", 5.3, 5.5], ["Westbury", 5.3, 5.5], ["Foundry Row", 5.3, 5.4],
+    ["Greenway", 5.4, 5.5], ["Riverside", 5.4, 5.5], ["Southport", 5.3, 5.4], ["Kingsbridge", 2.4, 2.4], ["Eastgate", 3.7, 2.7]
+  ],
+
   RESP_MISSED: {
     "Captain Vantage": [0,1,0,1,0,0,1,2,1,2], "Cindermark": [0,0,1,0,0,0,1,1,2,1],
     "Corporal Ashgrove": [0,0,1,0,0,0,1,1,1,1], "Farlight": [0,0,1,1,0,1,4,2,1,0],
@@ -621,6 +654,10 @@ var DATA = {
       sowhat: "The most serious problem for the people affected, and it is getting worse, not better. Others pick up their work.",
       settle: "Their recent-acceptance scores before and after 12 Aug, from engineering.",
       caveat: "Tickets pointed at the wrong four: Halfmoon and Corporal Ashgrove dipped only from 11 to 8 and 10 to 7. Vesper and Meteor Mite, the hardest hit, appear only in the interviews." },
+    { id: "F19", text: "Responders are probably arriving later: the estimated time to arrive rose from about 4.7 to 7.0 minutes, and the slowest 10% from 5.5 to about 15.",
+      sowhat: "The release meant to send the closest responder is likely making arrivals slower. This is the strongest case for acting.",
+      settle: "Arrival or on-scene times, and how each incident ended.",
+      caveat: "An estimate: dispatch time plus each responder's average real travel time to the area. No arrival or outcome is recorded." },
     { id: "F15", text: "The quiet four are skipped even for callouts in their own areas, which have as much work as before.",
       sowhat: "This is the July complaint that 4.2 was meant to fix, back again for these four.",
       settle: "None needed for the fact. The cause is the open question.",
@@ -798,6 +835,9 @@ var DATA = {
     ["E103", "P1", "F17", "Three responders' travel times are overestimated.", "The system overestimates travel time by 32 minutes on average for Vesper, 27 for The Gale and 26 for Sgt. Falkirk, and by under a minute for everyone else.", "n", "Ping data (travel_times)"],
     ["E104", "P1", "F17", "Bad estimates don't line up with who went quiet.", "The Gale and Sgt. Falkirk gained pings despite bad estimates. Farlight, The Undertow and Meteor Mite lost pings with accurate ones.", "n", "Ping data (travel_times)"],
     ["E105", "P1", "F18", "Callout volume dipped.", "Callouts a week: 137–144 before; 110, 121, 124 and 127 after.", "n", "Ping data (callouts)"],
+    ["E107", "P1", "F19", "Estimated time to arrive rose every week after the release.", "Estimated time to arrive: 4.6–4.7 minutes a week before 12 Aug; 5.1, 6.2, 6.9 and 7.0 after. Slowest 10%: 5.5–5.6 before, 14.9 by the week of 31 Aug.", "n", "Ping data + travel_times", "From week of 10 Aug 2026"],
+    ["E108", "P1", "F19 F15", "The areas whose usual responders were cut off now wait longest.", "Estimated time to arrive, before vs after: Old Town 2.4 → 13.0 min, Harborside 5.4 → 13.9, Uptown 5.3 → 8.3. Most other areas changed by under half a minute; Eastgate got faster (3.7 → 2.7).", "n", "Ping data + travel_times"],
+    ["E109", "P1", "F19 F1", "More callouts got no responder at all.", "Callouts nobody took: about 7 a week before; 14, 17, 16 and 7 a week after.", "n", "Ping data"],
     ["E106", "P1", "F3", "The Gale's rise matches Kip's description.", "The Gale went from 13 to 21 pings a week while Meteor Mite, in the same area, went from 11 to 1.", "n", "Ping data"]
   ],
 
@@ -805,7 +845,7 @@ var DATA = {
   TIMELINE: {
     E85: "2026-07-04", E86: "2026-07-14", E88: "2026-08-01", E89: "2026-08-11",
     E5: "2026-06-28", E39: "2026-08-12", E1: "2026-08-12", E40: "2026-08-13", E62: "2026-08-13",
-    E94: "2026-08-12", E97: "2026-08-12", E96: "2026-08-31", E100: "2026-08-24",
+    E94: "2026-08-12", E107: "2026-08-31", E97: "2026-08-12", E96: "2026-08-31", E100: "2026-08-24",
     E50: "2026-08-17", E4: "2026-08-19", E51: "2026-08-22", E52: "2026-08-22", E20: "2026-08-20",
     E48: "2026-08-29", E53: "2026-08-30", E59: "2026-09-01", E49: "2026-09-05", E54: "2026-09-07"
   },
@@ -816,6 +856,7 @@ var DATA = {
     { q: "Did the 60-second wait cause the misses?", why: "Misses jumped on release day, when the wait was cut from 90 to 60 seconds. The ping data has no answer times, so we can't see how many answers would have landed between 60 and 90 seconds.", needs: "Answer times from engineering or the phone app.", tag: "F1" },
     { q: "Why did these four miss so many in release week?", why: "Each missed 4–5 pings that week against at most one a week before. Their travel estimates are accurate and their areas still have work.", needs: "Answer times, and anything that sets these four apart (phone, habits, shifts).", tag: "F3" },
     { q: "Is the ranking keeping them down?", why: "After release week they were rarely asked first, even in their own areas. The routing code takes 0.12 off for a missed or turned-down ping, adds only 0.08 for a taken one, and never resets. That would turn one bad week into a lasting drop. Rebuilding the score from the ping data with those rules puts all four at zero by late August, but that is a reconstruction.", needs: "Rook's stored scores over time, and the staff engineer who built the ranking.", tag: "F3" },
+    { q: "Did anyone get there in time?", why: "The estimated time to arrive rose from about 4.7 to 7.0 minutes, and to about 15 for the slowest 10%, but no arrival or outcome is recorded.", needs: "On-scene timestamps and incident outcomes from engineering or support.", tag: "F19" },
     { q: "How well does Dispatch match the closest responder to a call?", why: "Proximity is now 60% of rank but comes from fixed travel-time estimates, not live location, and some estimates are 26–32 minutes off. Handlers complained in July about pings for jobs forty minutes away.", needs: "What the estimates are based on, from the staff engineer, and a check against Security Policy 4.1 before considering live location.", tag: "F17" },
     { q: "Is the recovery real?", why: "Acceptance is back to 73%, but the four quiet responders got three pings between them in the last week.", needs: "Acceptance reported per responder.", tag: "F16" }
   ]
@@ -1489,6 +1530,81 @@ var DATA = {
     });
   }
 
+  function arrivalTiles() {
+    var A = D.ARRIVE_WEEKS, early = A[5], late = A[9];
+    var oldTown = D.AREA_ARRIVE[0];
+    var before = A.slice(0, 6).reduce(function (a, w) { return a + w[3]; }, 0) / 6;
+    var after = A.slice(6).reduce(function (a, w) { return a + w[3]; }, 0) / 4;
+    var tiles = [
+      [early[1].toFixed(1) + " → " + late[1].toFixed(1) + " min", "average estimated time to arrive, week of 3 Aug vs 31 Aug"],
+      [early[2].toFixed(1) + " → " + late[2].toFixed(1) + " min", "slowest 10% of arrivals"],
+      [oldTown[1].toFixed(1) + " → " + oldTown[2].toFixed(1) + " min", "Old Town, before vs after (Vesper's area)"],
+      [Math.round(before) + " → " + Math.round(after) + " a week", "callouts nobody took"]
+    ];
+    var box = document.getElementById("arrival-tiles");
+    box.innerHTML = tiles.map(function (t) { return '<div class="tile"><span class="v">' + esc(t[0]) + '</span><span class="k">' + esc(t[1]) + '</span></div>'; }).join("");
+  }
+
+  function drawArrive() {
+    var wrap = document.getElementById("arrive-weekly");
+    wrap.textContent = "";
+    var W = Math.max(640, wrap.clientWidth), H = 220;
+    var m = { l: 46, r: 110, t: 26, b: 24 };
+    var pw = W - m.l - m.r, ph = H - m.t - m.b, n = WEEKS.length, step = pw / n;
+    var x = function (i) { return m.l + step * i + step / 2; };
+    var yMax = 16, y = function (v) { return m.t + ph - (v / yMax) * ph; };
+    var svg = s("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "img",
+      "aria-label": "Estimated minutes for a responder to arrive, by week. The average holds at about 4.7 minutes before the release and climbs to 7.0. The slowest 10% climbs from 5.5 to 14.9 minutes." }, wrap);
+    var tip = tipFor(wrap);
+    var g = s("g", {}, svg);
+    [0, 4, 8, 12, 16].forEach(function (v) {
+      s("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), "class": "grid" }, g);
+      txt(g, m.l - 6, y(v) + 4, v + " min", null, "end");
+    });
+    WEEKS.forEach(function (w, i) { txt(g, x(i), m.t + ph + 16, w, null, "middle"); });
+    var rx = m.l + step * (REL_WEEK + REL_FRAC);
+    s("line", { x1: rx, x2: rx, y1: m.t, y2: m.t + ph, "class": "release" }, g);
+    txt(g, rx - 4, m.t - 8, "4.2 released 12 Aug", "anno", "end");
+    [[1, "line-avg", "average"], [2, "line-p90", "slowest 10%"]].forEach(function (sr) {
+      var d = D.ARRIVE_WEEKS.map(function (w, i) { return (i ? "L" : "M") + x(i) + "," + y(w[sr[0]]); }).join("");
+      s("path", { d: d, "class": sr[1] }, g);
+      var last = D.ARRIVE_WEEKS[n - 1][sr[0]];
+      s("circle", { cx: x(n - 1), cy: y(last), r: 4.5, "class": "dot", style: "fill:" + (sr[0] === 1 ? "var(--fg)" : "var(--s-lost)") }, g);
+      txt(g, x(n - 1) + 10, y(last) + 4, sr[2] + " " + last.toFixed(1), "anno", "start");
+    });
+    D.ARRIVE_WEEKS.forEach(function (w, i) {
+      var hit = s("rect", { x: x(i) - step / 2, y: m.t, width: step, height: ph, "class": "hit" }, g);
+      bindTip(hit, tip, "<b>Week of " + w[0] + "</b><br>Average " + w[1].toFixed(1) + " min<br>Slowest 10%: " + w[2].toFixed(1) + " min<br>" + w[3] + " of " + w[4] + " callouts nobody took");
+    });
+  }
+
+  function drawAreas() {
+    var wrap = document.getElementById("arrive-areas");
+    wrap.textContent = "";
+    var rows = D.AREA_ARRIVE.slice().sort(function (a, b) { return (b[2] - b[1]) - (a[2] - a[1]); });
+    var rowH = 22, W = Math.max(640, wrap.clientWidth), m = { l: 110, r: 120, t: 8, b: 24 };
+    var H = m.t + rows.length * rowH + m.b, pw = W - m.l - m.r;
+    var x = function (v) { return m.l + (v / 16) * pw; };
+    var svg = s("svg", { width: W, height: H, viewBox: "0 0 " + W + " " + H, role: "img",
+      "aria-label": "Estimated minutes to arrive by area, before and after the release. Old Town rises from 2.4 to 13.0, Harborside from 5.4 to 13.9 and Uptown from 5.3 to 8.3. Other areas barely change." }, wrap);
+    var tip = tipFor(wrap);
+    var g = s("g", {}, svg);
+    [0, 4, 8, 12, 16].forEach(function (v) {
+      s("line", { x1: x(v), x2: x(v), y1: m.t, y2: H - m.b, "class": "grid" }, g);
+      txt(g, x(v), H - 6, v + " min", null, "middle");
+    });
+    rows.forEach(function (r, i) {
+      var cy = m.t + i * rowH + rowH / 2, up = r[2] - r[1] > 2;
+      txt(g, m.l - 10, cy + 4, r[0], up ? "anno" : "rowlabel", "end");
+      s("line", { x1: x(r[1]), x2: x(r[2]), y1: cy, y2: cy, stroke: up ? "var(--s-lost)" : "var(--muted)", "stroke-width": 2, opacity: up ? 1 : .5 }, g);
+      s("circle", { cx: x(r[1]), cy: cy, r: 4.5, "class": "dot dot-before" }, g);
+      s("circle", { cx: x(r[2]), cy: cy, r: 5, "class": "dot dot-after" + (up ? "" : " flat") }, g);
+      txt(g, W - m.r + 10, cy + 4, r[1].toFixed(1) + " → " + r[2].toFixed(1) + " min", up ? "anno" : null, "start");
+      var hit = s("rect", { x: m.l, y: cy - rowH / 2, width: pw, height: rowH, "class": "hit" }, g);
+      bindTip(hit, tip, "<b>" + esc(r[0]) + "</b><br>Before 12 Aug: " + r[1].toFixed(1) + " min<br>From 12 Aug: " + r[2].toFixed(1) + " min");
+    });
+  }
+
   function drawRank() {
     var holder = document.getElementById("rank");
     holder.textContent = "";
@@ -1538,7 +1654,8 @@ var DATA = {
     });
   }
 
-  function drawAll() { drawDaily(); drawLanes(); drawMissed(); drawHeat(); drawScores(); drawRank(); }
+  function drawAll() { drawDaily(); drawLanes(); drawArrive(); drawAreas(); drawMissed(); drawHeat(); drawScores(); drawRank(); }
+  arrivalTiles();
   pingTables();
   dayTable();
   drawAll();

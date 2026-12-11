@@ -1,0 +1,274 @@
+<title>Release 4.2 hypotheses</title>
+<meta name="claude:search" content="A ranked set of hypotheses for a team review: a confidence-by-impact grid places each one, a step-zero box and a headline harm measure sit above a card per hypothesis with the claim, evidence for and against, how to test it, who owns the test, and what to do if it's true. Weaker alternatives, the order of changes and a summary of how the list changed in review follow. Works like a decision memo or a hypothesis board for a post-incident review.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* VOICE work: a decision memo for a mixed team regroup, scanned in a meeting
+   IDEA a review board: the grid everyone points at, then one card per claim with its test and owner
+   PICTURE a confidence-by-impact grid with every hypothesis placed in its cell, the top cell in a green field
+   COLOUR white ground, ink, signal green for the top-ranked cell and ranks, mist for panels, a warm red for risks
+   TYPE Space Grotesk headings + Inter text
+   LAYOUT laptop: title and ask left, grid right; then full-width cards in rank order; phone: title, grid, cards stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f2ec);--muted:light-dark(#5a6168,#9db0a6);--line:light-dark(#e2e6e4,#1f3329);--green:light-dark(#00a862,#3ed694);--mist:light-dark(#eafaf2,#0d2118);--red:light-dark(#c43a1c,#ff8a73);--redmist:light-dark(#fff2ee,#2a1712);--on:light-dark(#ffffff,#07130d)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.page{max-width:1180px;margin:0 auto;padding-block:clamp(28px,4vw,52px) 64px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:36px}
+h1,h2,h3{font-family:"Space Grotesk","Helvetica Neue",Arial,sans-serif;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,46px);line-height:1.06;font-weight:700}
+h2{font-size:24px;line-height:1.15}
+h3{font-size:19px;line-height:1.25}
+p{margin:0}
+a{color:var(--green)}
+.meta{font-size:13px;color:var(--muted)}
+.first{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,4vw,48px);align-items:start}
+.lead{display:flex;flex-direction:column;gap:14px}
+.ask{font-size:18px}
+.ask b{font-weight:600}
+.order{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.order li{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:6px;align-items:baseline;font-size:15px}
+.order .r{font:700 15px "Space Grotesk",Arial,sans-serif;color:var(--green)}
+.grid{display:grid;grid-template-columns:5.5em repeat(3,minmax(0,1fr));grid-template-rows:auto repeat(3,minmax(92px,auto)) auto;gap:6px}
+.ax{font-size:13px;color:var(--muted);display:flex;align-items:center}
+.ax.top{justify-content:center;font-weight:600;color:var(--ink)}
+.ax.side{font-weight:600;color:var(--ink)}
+.cell{background:var(--mist);border-radius:8px;padding:8px;display:flex;flex-wrap:wrap;align-content:flex-start;gap:6px}
+.cell.hot{background:var(--green)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:3px 10px 3px 4px;font-size:13px;text-decoration:none;color:var(--ink);max-width:100%}
+.chip b{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:50%;background:var(--green);color:var(--on);font:700 12px "Space Grotesk",Arial,sans-serif}
+.chip.alt b{background:var(--muted)}
+.chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip:hover,.chip:focus-visible{border-color:var(--green);outline:none}
+.axis-x{grid-column:2/-1;text-align:center;font-size:13px;color:var(--muted)}
+.cards{display:flex;flex-direction:column;gap:18px}
+.card{border:1px solid var(--line);border-radius:12px;padding:20px 22px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 28px;scroll-margin-top:16px}
+.card header{grid-column:1/-1;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start}
+.rank{font:700 34px/1 "Space Grotesk",Arial,sans-serif;color:var(--green)}
+.belief{font-size:17px;margin-top:6px}
+.belief b{font-weight:600}
+.tags{display:flex;flex-direction:column;gap:4px;align-items:flex-end}
+.tag{font-size:12px;font-weight:600;padding:2px 9px;border-radius:999px;white-space:nowrap;background:var(--mist);color:var(--ink)}
+.tag.h{background:var(--green);color:var(--on)}
+.blk{display:flex;flex-direction:column;gap:6px}
+.blk h4{margin:0;font:600 13px Inter,system-ui,sans-serif;color:var(--muted)}
+.blk ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px;font-size:15px}
+.blk p{font-size:15px}
+.src{font-size:12px;font-weight:600;color:var(--muted)}
+.owner{font-weight:600}
+.risk{background:var(--redmist);border-radius:8px;padding:8px 10px;font-size:14px}
+.risk b{color:var(--red)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--muted);font-weight:600;background:var(--mist)}
+tr:last-child td{border-bottom:0}
+.note{font-size:14px;color:var(--muted);max-width:76ch}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.panel{border:1px solid var(--line);border-radius:12px;padding:18px 20px;display:flex;flex-direction:column;gap:10px}
+.panel.zero{background:var(--green);color:var(--on);border-color:var(--green)}
+.panel.zero h2,.panel.zero h3{color:var(--on)}
+.panel ol,.panel ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px}
+.big{font:700 clamp(26px,3.4vw,34px)/1.1 "Space Grotesk",Arial,sans-serif}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:10px}
+.fig2{background:var(--mist);border-radius:8px;padding:10px 12px}
+.fig2 .v{font:700 22px "Space Grotesk",Arial,sans-serif;white-space:nowrap}
+.fig2 .k{font-size:12px;color:var(--muted)}
+.changes{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:15px;max-width:80ch}
+@media(max-width:760px){.pair{grid-template-columns:1fr}}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:860px){.first{grid-template-columns:1fr}.card{grid-template-columns:1fr}}
+@media(max-width:600px){.grid{grid-template-columns:4.2em repeat(3,minmax(0,1fr))}.chip span{display:none}.chip{padding:3px}.card header{grid-template-columns:auto minmax(0,1fr)}.tags{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:flex-start}.tag{white-space:normal}.stack thead{display:none}.stack tr{display:grid;gap:6px;padding:12px 14px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:0}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);font-weight:600}}
+</style>
+
+<div class="page">
+  <section class="first">
+    <div class="lead">
+      <p class="meta">Rook Dispatch · Revised after stakeholder review, for the Release 4.2 regroup · 11 December 2026</p>
+      <h1>Five hypotheses for what went wrong with Release 4.2</h1>
+      <p class="ask"><b>The ask:</b> agree this order and wording, then do step 0 and run the 90-second test, one change at a time, before any bigger change to routing.</p>
+      <ol class="order" id="order"></ol>
+      <p class="note">Ranked by confidence (how strong the evidence is) times impact (how many responders and callouts it affects). Evidence: <a href="https://claude.ai/artifact/MwHptsZNyRsjCLv7PZ5TsV">synthesis</a>, <a href="https://claude.ai/artifact/Pp3PskdBd5EHpXxPUJVcx6">responder profiles</a>, <a href="https://claude.ai/artifact/V5nPB5rfTif6xEZiUUGM2m">code tour</a>.</p>
+    </div>
+    <figure style="margin:0;display:flex;flex-direction:column;gap:8px">
+      <h3>Where each hypothesis sits</h3>
+      <div class="grid" id="grid" role="img" aria-label="Confidence by impact grid. Hypotheses 1 and 2 sit in medium confidence, high impact. Hypothesis 3 in low confidence, high impact if shown. Hypothesis 4 in high confidence, medium impact. Hypothesis 5 in medium confidence, low impact. Alternatives A, C and D in low confidence."></div>
+    </figure>
+  </section>
+
+  <section class="pair">
+    <div class="panel zero">
+      <h3>Step 0, before any fix</h3>
+      <p>The code keeps scores in memory only, so any deploy or restart can wipe them, and with them the evidence for #2.</p>
+      <ol>
+        <li>Save a copy of the current scores before any deploy, including the 90-second revert.</li>
+        <li>Log every deploy and restart time, starting with the 12 August release.</li>
+        <li>Record a one-week baseline of misses, pings per responder and estimated time to arrive.</li>
+      </ol>
+      <p style="font-size:14px">Owners: Wen Li (scores, deploy log), Ravi Menon (baseline).</p>
+    </div>
+    <div class="panel">
+      <h3>The harm we're measuring: estimated time to arrive</h3>
+      <p class="note">Not a hypothesis: the cost of #1 and #2, and the headline measure for any fix. Always labelled an estimate: dispatch time plus each responder's average travel time, since no arrival is recorded.</p>
+      <div class="figs">
+        <div class="fig2"><div class="v">4.7 → 7.0 min</div><div class="k">average, early vs late August</div></div>
+        <div class="fig2"><div class="v">5.5 → ~15 min</div><div class="k">slowest 10% of arrivals</div></div>
+        <div class="fig2"><div class="v">2.4 → 13.0 min</div><div class="k">Old Town, Vesper's area</div></div>
+        <div class="fig2"><div class="v">7 → 14 a week</div><div class="k">callouts nobody took</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cards" id="cards" aria-label="Hypotheses in rank order"></section>
+
+  <section style="display:flex;flex-direction:column;gap:12px">
+    <h2>Weaker explanations, ranked low</h2>
+    <p class="note">Each one has some truth in it, which is why it's here. None explains the pattern as well as the five above. Alternative B ("the four were unavailable") became #3 in review.</p>
+    <div class="scroll">
+      <table class="stack">
+        <thead><tr><th></th><th>Alternative</th><th>Why it's weaker</th><th>Check</th></tr></thead>
+        <tbody id="alts"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="pair">
+    <div class="panel">
+      <h3>Order of changes</h3>
+      <ol>
+        <li><b>Step 0</b> first: save the scores, log deploys, record the baseline.</li>
+        <li><b>Revert to 90 seconds</b> as its own deploy. It's also the test of #1.</li>
+        <li><b>Fix the score rule</b> on a set date, after #3's checks. The 90-second revert alone won't bring the four back.</li>
+        <li><b>Leave the weights</b> until a replay under 4.1 settings is done. At the old weights a zero score cost about 40 minutes of distance, so a weights revert could push the four further down.</li>
+      </ol>
+      <p class="note">One change at a time, at least a week apart, so we can tell which change helped. Release 4.2 shipped two at once.</p>
+    </div>
+    <div class="panel">
+      <h3>Also agreed</h3>
+      <ul>
+        <li>Tell responders and handlers when a ping is missed and what it cost them. Today nothing does.</li>
+        <li>Send handlers a short note now: what we know, and when we'll update them. It doesn't claim a cause yet.</li>
+        <li>Report misses and pings per responder, push-to-delivery time and estimated time to arrive, not only acceptance in aggregate.</li>
+        <li>Compare the four with Nightwell and Stormwrack over the same weeks: their rebuilt scores dipped and recovered.</li>
+        <li>Answer the engineering manager's 14 August question, so we can tell a bug from intended behaviour.</li>
+        <li>Count only volunteered interview quotes as evidence.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section style="display:flex;flex-direction:column;gap:10px">
+    <h2>How this list changed in review</h2>
+    <p class="note">Six people in role, in a simulated review: the Director of Product, the Engineering Manager, the Staff Engineer, the Support Lead, the Data Analyst and the Product Designer. They agreed this version after three rounds. The main changes from the first draft:</p>
+    <ul class="changes">
+      <li>The 60-second wait moved to #1. Misses rose for all 16 responders at once, and the four quiet ones account for only about 18 of the 38 release-week misses.</li>
+      <li>The score hypothesis moved to #2 and down to Medium confidence. Its scores are reconstructed, and the code may hold them only in memory.</li>
+      <li>"Locked out" became "pushed down the ranking, with no automatic way back". Nobody is removed from the list.</li>
+      <li>The score rule dates from 2019, not 4.2. 4.2's weights actually softened its effect.</li>
+      <li>A new #3 asks why only these four missed so much, worded so it doesn't blame them.</li>
+      <li>The phone mechanics (timer starts when the ping is sent, unlock needed, offer pulled mid-tap) are now part of #1.</li>
+      <li>#4 now says the harm was flagged but not acted on. Support raised it in August.</li>
+      <li>Slower arrivals left the ranking and became the headline measure of harm.</li>
+    </ul>
+  </section>
+
+  <footer>Sources: four handler interviews (Sep 2026), 155 support tickets, the Rook ping data (1,696 pings, 29 Jun–6 Sep 2026), the routing code in <code>00-rook/code/dispatch-routing</code>, the Q3 roadmap and the 4.2 release page. Scores are rebuilt from the ping data, and arrival times are estimates; neither is stored by Rook. Rook Industries is a fictional teaching scenario.</footer>
+</div>
+
+<script>
+{
+const H = [
+  { id: "h1", n: 1, conf: "Medium", imp: "High", gc: "Medium", gi: "High", short: "The 60-second wait caused the misses",
+    title: "The 60-second ping wait most likely caused the release-day jump in misses",
+    belief: "<b>We believe</b> missed pings jumped for every responder <b>most likely because</b> the wait was cut from 90 to 60 seconds, and the 60 seconds start when the ping is sent, not when it reaches the phone. The phone also has to be unlocked to answer, and the offer is pulled away even mid-tap.",
+    forE: [["Pings", "Misses went from 1–3% a week to 21.5% in release week and were still 13% at the end of August. All 16 responders were hit; the four quiet ones account for only about 18 of the 38 release-week misses."],
+           ["Code", "offer.py starts the 60-second deadline right after the push is sent, so any delivery delay eats into it."],
+           ["Tickets", "Lost-callout tickets start on release day, from 11 of 12 handlers: \"phone buzzed, by the time i unlocked it, gone\", and several describe a thumb already on the screen."],
+           ["Interviews (volunteered only)", "Ambrose: the callout went to someone else while his responder had \"coat on, one boot on\". Dot: \"by the time he's actually got a thumb on the screen — it's gone.\""]],
+    against: ["There are no answer or delivery times, so the link to 60 seconds is inference.", "The ranking weights changed in the same release.", "Several tickets repeat near-identical wording, so they aren't fully independent."],
+    test: "After step 0, revert to 90 seconds as its own deploy. If misses don't fall back toward 1–3% a week, this hypothesis is wrong. Also pull per-ping answer times, and delivery times if the push provider keeps them.", owner: "Marcus Oyelaran, Engineering Manager, with Ravi Menon, Data Analyst",
+    then: "Keep 90 seconds (or trial 75), and consider a short grace period for a tap already in progress.",
+    risk: "Slower handoffs when a responder won't answer. And the revert won't bring the four quiet responders back on its own (see #2)." },
+  { id: "h2", n: 2, conf: "Medium", imp: "High", gc: "Medium", gi: "High", short: "The score rule kept four responders down",
+    title: "Release-week misses and a 2019 score rule pushed four responders down the ranking",
+    belief: "<b>We believe</b> Vesper, Farlight, The Undertow and Meteor Mite were pushed down the ranking in their own areas <b>because</b> their release-week misses hit a score rule that takes 0.12 for a miss, gives 0.08 for a yes and never eases back. There's no automatic way back: they only recover by being asked and saying yes.",
+    forE: [["Code", "history.py and offer.py: a miss counts as a refusal, −0.12 against +0.08, and the 2019 note about easing scores back was never acted on. The rule predates 4.2."],
+           ["Pings", "The four fell from 11–14 pings a week to 0–1. Their share of first pings in their own area fell from 75–85% to 11–25%."],
+           ["Rank breakdown (reconstructed scores, 16 responders)", "A zero score now costs about 19 minutes of distance. Meteor Mite and The Gale share Eastgate and went opposite ways."],
+           ["Comparison", "Nightwell's and Stormwrack's rebuilt scores dipped and recovered, because they kept being asked."]],
+    against: ["The scores are our reconstruction, not Rook's stored values.", "The code keeps scores in memory only, so a restart or the 4.2 deploy may have reset everyone to 0.5, and stored scores may not exist.", "4.2's weights softened the rule's effect (a zero score cost about 40 minutes of distance before), so 4.2 didn't create it.", "Capability match and availability aren't in the data."],
+    test: "First, find out where scores live and whether any deploy or restart reset them. Pull ranked lists for callouts in the four's usual areas. If no stored scores exist, replay the ping history under the code's rules, labelled an estimate.", owner: "Wen Li, Staff Engineer",
+    then: "On a set date, after #3's checks: reset the four, add a way for scores to ease back, and treat a missed ping differently from a refusal.",
+    risk: "A reset also lifts anyone who really is unavailable. And reverting the weights could push the four further down." },
+  { id: "h3", n: 3, conf: "Low–Medium", imp: "High if shown", gc: "Low", gi: "High", short: "Something specific to these four",
+    title: "Something specific to these four made them miss far more in release week",
+    belief: "<b>We believe</b> something specific to Vesper, Farlight, The Undertow and Meteor Mite, such as their ping flow, devices or shift pattern, made them miss far more than everyone else in release week. <b>This is to be checked with them, not assumed.</b>",
+    forE: [["Pings", "In release week each of the four missed about 4.5 pings, against about 1.7 for each of the other 12 responders, under the same 60 seconds."],
+           ["Pings", "Before the release, each of the four missed at most one ping a week."],
+           ["Release notes", "4.1 shipped \"mobile push reliability\", and nobody has measured delivery time since."]],
+    against: ["Four responders is a tiny group, so chance can't be ruled out.", "Their handlers checked and found them \"set to available\"."],
+    test: "First, per-device delivery logs from the push provider or the phone app, if they exist. Then unprompted interviews with at least two of the four. Both before any score reset.", owner: "Sofia Marino, Product Designer, with Wen Li, Staff Engineer",
+    then: "Fix whatever sets them apart (device, notification settings, delivery path), and tell responders and handlers when a ping is missed.",
+    risk: "Being read as blaming the responders, so the wording and the interviews stay neutral." },
+  { id: "h4", n: 4, conf: "High", imp: "Medium now, High for future changes", gc: "High", gi: "Medium", short: "Flagged but not acted on",
+    title: "Thin requirements and missing guardrails meant the harm was flagged but not acted on",
+    belief: "<b>We believe</b> the harm went on for weeks <b>because</b> 4.2's requirements were one-liners with no targets or guardrails, and the warnings that did come in had no owner.",
+    forE: [["Wiki and repo", "No spec. The roadmap said \"tune\" the ping wait with no direction. Availability Confidence was committed for 4.2 and never built."],
+           ["Release comments", "Support flagged callout tickets at 3x normal on 18 August. The engineering manager's 14 August question went unanswered. The team was told to wait out a soft August."],
+           ["Pings", "Acceptance is back to 73% while the four quiet responders got three pings between them in the last week."]],
+    against: ["It explains why the harm wasn't acted on, not why it happened."],
+    test: "Confirm what was committed for 4.2. Check whether misses and pings per responder, push-to-delivery time and estimated time to arrive can join the weekly report.", owner: "Helen Achebe, Director of Product, with Ravi Menon",
+    then: "Set acceptance criteria and guardrail measures for any routing change. Decide whether Availability Confidence ships or is formally dropped, and tell leadership it slipped from 4.2.",
+    risk: "Low: mainly the effort of setting it up." },
+  { id: "h5", n: 5, conf: "Medium", imp: "Low–Medium", gc: "Medium", gi: "Low", short: "Road estimates misjudge flyers",
+    title: "Road-based travel estimates misjudge who's closest, especially for flyers",
+    belief: "<b>We believe</b> Dispatch sometimes misjudges who's closest <b>because</b> travel time is estimated by road, so responders who can fly look 26–32 minutes further away than they are, and can even fall past the 45-minute cutoff where they get no closeness points.",
+    forE: [["Travel times + capabilities", "The only three responders who can fly (Vesper, The Gale, Sgt. Falkirk) are the only three with badly wrong estimates."],
+           ["Code", "availability.py says estimates are \"based on the road network\" (the calculation itself isn't in this copy). routing.py gives no closeness points at 45 minutes or more."],
+           ["Tickets", "July tickets describe pings for jobs forty minutes away."]],
+    against: ["The Gale and Sgt. Falkirk gained pings despite bad estimates.", "The four quiet responders mostly have accurate estimates, so this doesn't explain them.", "We don't know what the estimate starts from."],
+    test: "Confirm what the estimate starts from and whether flight is considered. Check Security Policy 4.1 before anyone considers live location.", owner: "Wen Li, Staff Engineer, with Helen Achebe on the policy",
+    then: "Account for flight in the estimates first, which is cheap and private. Explore coarse, opt-in location later.",
+    risk: "Tracking masked responders in real time could breach Rook's confidentiality rules." }
+];
+const A = [
+  ["A", "It's just a soft August", "Partly true and still open. Callout volume did dip 10–20%. But misses jumped as a step on release day, arrival times kept worsening into late August, and the four collapsed while their areas' callouts recovered. There's no seasonal baseline yet.", "Ravi Menon: last August's numbers"],
+  ["C", "The travel estimates caused the four to drop", "Their estimates are accurate, and the flyers with bad estimates gained work.", "None needed"],
+  ["D", "The console filter change", "Real but small: stale saved filters made some handlers miss responders and added to the ticket count. It lives in the console and has no link to who gets pinged.", "None needed"]
+];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+
+document.getElementById("order").innerHTML = H.map(h => `<li><span class="r">#${h.n}</span><a href="#${h.id}" style="color:inherit">${esc(h.title)}</a></li>`).join("");
+
+const lv = ["High", "Medium", "Low"];
+let g = `<div></div>` + ["Low", "Medium", "High"].map(i => `<div class="ax top">${i}</div>`).join("");
+lv.forEach(c => {
+  g += `<div class="ax side">${c}</div>`;
+  ["Low", "Medium", "High"].forEach(i => {
+    const items = H.filter(h => h.gc === c && h.gi === i);
+    const alts = c === "Low" && i === "Low" ? A : [];
+    g += `<div class="cell${items.some(h => h.n === 1) ? " hot" : ""}">` +
+      items.map(h => `<a class="chip" href="#${h.id}" title="${esc(h.title)}"><b>${h.n}</b><span>${esc(h.short)}</span></a>`).join("") +
+      alts.map(a => `<span class="chip alt" title="${esc(a[1])}"><b>${a[0]}</b><span>${esc(a[1])}</span></span>`).join("") + `</div>`;
+  });
+});
+g += `<div></div><div class="axis-x">Impact →</div>`;
+const grid = document.getElementById("grid");
+grid.innerHTML = g;
+grid.insertAdjacentHTML("beforebegin", `<p class="meta">Rows: confidence, high at the top. Columns: impact.</p>`);
+
+document.getElementById("cards").innerHTML = H.map(h => `
+  <article class="card" id="${h.id}">
+    <header>
+      <span class="rank">#${h.n}</span>
+      <div><h3>${esc(h.title)}</h3><p class="belief">${h.belief}</p></div>
+      <div class="tags"><span class="tag${h.gc === "High" ? " h" : ""}">Confidence: ${esc(h.conf)}</span><span class="tag${h.gi === "High" ? " h" : ""}">Impact: ${esc(h.imp)}</span></div>
+    </header>
+    <div class="blk"><h4>Evidence for</h4><ul>${h.forE.map(e => `<li><span class="src">${esc(e[0])}:</span> ${esc(e[1])}</li>`).join("")}</ul></div>
+    <div class="blk"><h4>Evidence against</h4><ul>${h.against.map(e => `<li>${esc(e)}</li>`).join("")}</ul></div>
+    <div class="blk"><h4>How to test</h4><p>${esc(h.test)}</p><p class="owner">Owner: ${esc(h.owner)}</p></div>
+    <div class="blk"><h4>If true, then</h4><p>${esc(h.then)}</p><p class="risk"><b>Risk:</b> ${esc(h.risk)}</p></div>
+  </article>`).join("");
+
+document.getElementById("alts").innerHTML = A.map(a => `<tr><td data-l="Ranked low"><span class="chip alt"><b>${a[0]}</b></span></td><td data-l="Alternative"><b>${esc(a[1])}</b></td><td data-l="Why it's weaker">${esc(a[2])}</td><td data-l="Check">${esc(a[3])}</td></tr>`).join("");
+}
+</script>

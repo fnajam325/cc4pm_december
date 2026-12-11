@@ -64,12 +64,12 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-si
   <div class="sections">
     <section class="sec">
       <h2><span class="num">1</span>Problem: where things stand</h2>
-      <p>Since Release 4.2 shipped on 12 August, responders miss far more of the callout pings sent to them. Four responders (Vesper, Farlight, The Undertow and Meteor Mite) have been almost cut off from work, even in their own areas, while others pick up their callouts. Because those four are hardly asked any more, the headline acceptance rate looks like it is recovering while the problem continues.</p>
+      <p>Since Release 4.2 shipped on 12 August, responders miss far more of the callout pings sent to them. Four responders (Vesper, Farlight, The Undertow and Meteor Mite) have been almost cut off from work, even in their own areas, while others, often further away, pick up their callouts, so responders now likely take about 7 minutes to arrive instead of under 5. Because those four are hardly asked any more, the headline acceptance rate looks like it is recovering while the problem continues.</p>
     </section>
 
     <section class="sec">
       <h2><span class="num">2</span>How we know</h2>
-      <p>Missed pings went from 1–3% a week to 21.5% in release week and were still 13% at the end of August, and the four responders fell from 11–14 pings a week to 0–1. Support tickets roughly tripled, with complaints about lost callouts starting on release day from 11 of 12 handlers who filed. Handler interviews found the two hardest-hit responders, whom no ticket mentions.</p>
+      <p>Missed pings went from 1–3% a week to 21.5% in release week and were still 13% at the end of August, and the four responders fell from 11–14 pings a week to 0–1. Support tickets roughly tripled, with complaints about lost callouts starting on release day from 11 of 12 handlers who filed. Handler interviews found the two hardest-hit responders, whom no ticket mentions, and the estimated time for a responder to arrive rose from 4.7 to 7.0 minutes (5.5 to about 15 for the slowest 10%), reaching 13 minutes in Old Town and Harborside.</p>
     </section>
 
     <section class="sec wide">
@@ -83,12 +83,12 @@ footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);font-si
 
     <section class="sec">
       <h2><span class="num">4</span>Gaps in our understanding</h2>
-      <p>We don't have answer times or the stored scores, so the 60-second wait and the score collapse are our best read, not yet proven. Ranking uses a fixed travel-time estimate per responder and area, not where a responder actually is when a ping goes out, and those estimates are 26–32 minutes too long for three responders, so we don't know how well Dispatch matches the closest responder to a call (and any live location would have to respect responders' confidentiality). We also can't see what each callout required or who was free at the time, and we haven't heard from responders directly or learned why these four missed so much in release week.</p>
+      <p>We don't have answer times, arrival times or the stored scores, so the 60-second wait, the score collapse and the slower arrivals are our best read, not yet proven. Ranking uses a fixed travel-time estimate per responder and area, not where a responder actually is when a ping goes out, and those estimates are 26–32 minutes too long for three responders, so we don't know how well Dispatch matches the closest responder to a call (and any live location would have to respect responders' confidentiality). We also can't see what each callout required or who was free at the time, and we haven't heard from responders directly or learned why these four missed so much in release week.</p>
     </section>
 
     <section class="sec">
       <h2><span class="num">5</span>Next steps</h2>
-      <p><span class="now">Now:</span> engineering restores the 90-second wait and resets the four responders' scores, and data tracks missed pings and pings per responder each week. <span class="now">In parallel:</span> engineering pulls ping answer times and stored scores so we can confirm the causes before any bigger change to scoring or weights, without bringing back the far-away pings handlers complained about in July. Design and support talk to responders directly, starting with the four, and data reports acceptance per responder, not only in aggregate.</p>
+      <p><span class="now">Now:</span> engineering restores the 90-second wait and resets the four responders' scores, and data tracks missed pings, pings per responder and estimated time to arrive each week. <span class="now">In parallel:</span> engineering pulls ping answer times, on-scene times and stored scores so we can confirm the causes before any bigger change to scoring or weights, without bringing back the far-away pings handlers complained about in July. Design and support talk to responders directly, starting with the four, and data reports acceptance per responder, not only in aggregate.</p>
     </section>
   </div>
 

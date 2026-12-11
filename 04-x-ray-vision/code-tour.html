@@ -1,0 +1,196 @@
+<title>Dispatch Code Tour</title>
+<meta name="claude:search" content="A plain-English tour of the code that decides which responder gets asked to take a callout. A flow strip shows the ask-one-at-a-time loop, bars compare the ranking weights before and after a release, a table walks through each file in simple words with what it means, and a second table checks the code against what the release asked for. Reads like an engineering datasheet or a kid-friendly explainer.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+/* VOICE work: an explainer for colleagues, written so a ten-year-old could follow
+   IDEA an engineering datasheet: a cobalt title strip, then exact panels: how it works, the point rules, the file-by-file table
+   PICTURE the dispatch loop drawn as a strip of stations: emergency, list, buzz, then yes / no / no answer, with the loop back to the next hero
+   COLOUR white ground, ink, cobalt for structure, one warm red for the "this hurts" notes
+   TYPE Space Grotesk headings + Inter text
+   LAYOUT laptop: title strip, flow strip full width, weights panel beside the score panel, then the table; phone: everything stacks, table cards */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#101420,#e8ebf4);--muted:light-dark(#5a6275,#9aa3b8);--line:light-dark(#dde3f0,#262c40);--cobalt:light-dark(#1240e0,#7d9bff);--zone:light-dark(#eef2ff,#141a2e);--red:light-dark(#c4361c,#ff8a73);--redzone:light-dark(#fff1ee,#2a1712);--onc:light-dark(#ffffff,#0a0d18)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.strip{background:var(--cobalt);color:var(--onc);padding-block:28px 26px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 28px)}
+.wrap{max-width:1160px;margin:0 auto}
+.strip h1{font:700 clamp(30px,4.4vw,44px)/1.08 "Space Grotesk",Arial,sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+.strip p{margin:0;max-width:70ch;font-size:17px;opacity:.95}
+.strip .src{font-size:13px;opacity:.85;margin-top:10px}
+.strip code{font-size:14px;background:color-mix(in srgb,var(--onc) 18%,transparent);padding:1px 5px;border-radius:4px}
+main{padding-block:28px 56px;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+main .wrap{display:flex;flex-direction:column;gap:32px}
+h2{font:700 22px/1.2 "Space Grotesk",Arial,sans-serif;letter-spacing:-.01em;margin:0 0 4px}
+.lede{color:var(--muted);max-width:70ch;margin:0 0 12px}
+code{font:14px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.3fr);gap:12px 26px;align-items:stretch}
+.stn{background:var(--zone);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;position:relative}
+.stn .n{font:700 13px "Space Grotesk",Arial,sans-serif;color:var(--cobalt)}
+.stn h3{font:700 18px/1.2 "Space Grotesk",Arial,sans-serif;margin:0}
+.stn p{margin:0;font-size:15px}
+.stn:nth-child(-n+3)::after{content:"→";position:absolute;right:-13px;top:50%;transform:translate(50%,-50%);font:700 20px "Space Grotesk",sans-serif;color:var(--cobalt)}
+.outs{display:flex;flex-direction:column;gap:8px}
+.out{border-radius:8px;padding:8px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;border:1px solid var(--line);background:var(--bg)}
+.out b{font-family:"Space Grotesk",Arial,sans-serif}
+.out .pts{font:700 16px "Space Grotesk",Arial,sans-serif;white-space:nowrap}
+.out.yes .pts{color:var(--cobalt)}
+.out.bad .pts{color:var(--red)}
+.loop{grid-column:1/-1;font-size:14px;color:var(--muted);display:flex;gap:8px;align-items:center}
+.loop::before{content:"↺";font:700 20px "Space Grotesk",sans-serif;color:var(--red)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.panel{border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:12px}
+.panel h3{font:700 17px "Space Grotesk",Arial,sans-serif;margin:0}
+.wt{display:grid;grid-template-columns:9em minmax(0,1fr);gap:4px 12px;align-items:center;font-size:14px}
+.wt .lbl{font-weight:600}
+.bars{display:flex;flex-direction:column;gap:3px}
+.bar{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);white-space:nowrap}
+.bar i{display:block;height:12px;border-radius:0 4px 4px 0;background:var(--line)}
+.bar.now i{background:var(--cobalt)}
+.bar.now{color:var(--ink);font-weight:600}
+.note{font-size:14px;color:var(--muted)}
+.score{display:flex;flex-direction:column;gap:10px;font-size:15px}
+.meter{position:relative;height:18px;background:var(--zone);border-radius:9px}
+.meter span{position:absolute;top:-4px;width:2px;height:26px;background:var(--ink)}
+.meter em{position:absolute;top:24px;font-size:12px;font-style:normal;color:var(--muted);transform:translateX(-50%);white-space:nowrap}
+.hurt{background:var(--redzone);border-radius:8px;padding:10px 12px;font-size:15px}
+.hurt b{color:var(--red)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:12px 14px;border-bottom:1px solid var(--line)}
+th{font-size:13px;color:var(--muted);font-weight:600;background:var(--zone)}
+td:first-child{white-space:nowrap}
+.file{font-weight:600;color:var(--cobalt)}
+td .why{color:var(--red)}
+.tells{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.tells ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.pill{display:inline-block;font:600 12px Inter,system-ui,sans-serif;padding:2px 9px;border-radius:999px;white-space:nowrap;margin-bottom:4px}
+.pill.ok{background:var(--zone);color:var(--cobalt)}
+.pill.part{background:var(--redzone);color:var(--red)}
+.pill.no{background:var(--red);color:var(--onc)}
+.pill.none{background:var(--line);color:var(--ink)}
+footer{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+@media(max-width:900px){.flow{grid-template-columns:1fr 1fr}.stn:nth-child(2)::after{display:none}}
+@media(max-width:720px){.two,.tells{grid-template-columns:1fr}}
+@media(max-width:600px){.flow{grid-template-columns:1fr}.stn::after{display:none}table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;gap:6px;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{display:block;border:0;padding:0}.stack td::before{content:attr(data-l);display:block;font-size:12px;color:var(--muted);font-weight:600}}
+</style>
+
+<header class="strip">
+  <div class="wrap">
+    <h1>How Dispatch picks a hero, in plain words</h1>
+    <p>When something goes wrong in the city, Dispatch makes a list of free heroes, best pick first, and asks them one at a time until someone says yes. Release 4.2 changed three numbers in that process, and the code shows how a few missed calls can push a hero off the list for good.</p>
+    <p class="src">From the code in <code>00-rook/code/dispatch-routing</code>. Some files have their inner workings left blank, so this shows the rules, not every calculation.</p>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+
+    <section>
+      <h2>The loop, step by step</h2>
+      <p class="lede">Every emergency goes through these steps. It's like picking players for a team, then calling them one by one.</p>
+      <div class="flow">
+        <div class="stn"><span class="n">Step 1</span><h3>Something happens</h3><p>An emergency comes in, with a place and what kind of help it needs.</p></div>
+        <div class="stn"><span class="n">Step 2</span><h3>Make the list</h3><p>Every free hero gets points for being close, for usually saying yes, and for having the right skills. Highest points go first.</p></div>
+        <div class="stn"><span class="n">Step 3</span><h3>Buzz the top hero</h3><p>Their phone buzzes. They get <b>60 seconds</b> to answer. It used to be 90.</p></div>
+        <div class="stn"><span class="n">Step 4</span><h3>What happens next</h3>
+          <div class="outs">
+            <div class="out yes"><b>Yes</b><span>Job done. They take it.</span><span class="pts">+8</span></div>
+            <div class="out bad"><b>No</b><span>Job goes to the next hero.</span><span class="pts">−12</span></div>
+            <div class="out bad"><b>No answer</b><span>Counts exactly like "no".</span><span class="pts">−12</span></div>
+          </div>
+        </div>
+        <p class="loop">If it's a no or no answer, go back to step 3 with the next hero on the list, until someone says yes or the list runs out.</p>
+      </div>
+    </section>
+
+    <section class="two">
+      <div class="panel">
+        <h3>How the list is sorted: the point rules</h3>
+        <p class="note">Out of every 100 ranking points, this is how much each thing counts. Release 4.2 changed the first two.</p>
+        <div class="wt">
+          <span class="lbl">How close you are</span>
+          <div class="bars"><div class="bar"><i style="width:45%"></i>45 before</div><div class="bar now"><i style="width:60%"></i>60 now</div></div>
+          <span class="lbl">Do you usually say yes?</span>
+          <div class="bars"><div class="bar"><i style="width:40%"></i>40 before</div><div class="bar now"><i style="width:25%"></i>25 now</div></div>
+          <span class="lbl">Right skills for the job?</span>
+          <div class="bars"><div class="bar"><i style="width:15%"></i>15 before</div><div class="bar now"><i style="width:15%"></i>15 now</div></div>
+        </div>
+        <p class="note">"Close" is measured as travel time on the roads. A hero 45 minutes or more away gets no closeness points.</p>
+      </div>
+      <div class="panel">
+        <h3>The "do you usually say yes" score</h3>
+        <div class="score">
+          <div class="meter" aria-label="Score runs from 0 to 100; every hero starts at 50">
+            <span style="left:0"></span><em style="left:0;transform:none">0</em>
+            <span style="left:50%"></span><em style="left:50%">start: 50</em>
+            <span style="left:calc(100% - 2px)"></span><em style="left:auto;right:0;transform:none">100</em>
+          </div>
+          <p style="margin-top:14px">Every hero starts at 50. Each yes adds 8. Each no, or each call they couldn't answer in time, takes away 12. It never goes below 0 or above 100.</p>
+          <p class="hurt"><b>It never heals on its own.</b> A note from 2019 asks whether a bad month should fade away over time. Nobody decided, so it doesn't. Miss a few calls, drop down the list, get fewer calls, and you have fewer chances to earn points back. It's like being benched and never put back in the game.</p>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2>The files, one by one</h2>
+      <p class="lede">Six stops, each with what it does, the one rule that matters, and why it matters after Release 4.2.</p>
+      <div class="scroll">
+        <table class="stack">
+          <thead><tr><th>File</th><th>What it does, in kid words</th><th>The key rule</th><th>Why it matters now</th></tr></thead>
+          <tbody>
+            <tr><td data-l="File"><span class="file">config.py</span><br><span class="note">the rule book</span></td><td data-l="What it does">Holds the settings, like the rules on the inside of a board game box.</td><td data-l="Key rule">60 seconds to answer (was 90). Closeness worth 60 (was 45), "usually says yes" worth 25 (was 40). Yes = +8, no or miss = −12.</td><td data-l="Why it matters"><span class="why">Less time to answer means more missed calls.</span> A note says not to change these without telling the engineering manager.</td></tr>
+            <tr><td data-l="File"><span class="file">routing.py</span><br><span class="note">making the list</span></td><td data-l="What it does">Gives every free hero a score and sorts them, highest first.</td><td data-l="Key rule">Nobody is removed from the list. The order decides who gets asked first.</td><td data-l="Why it matters">A hero with a low "yes" score sinks down the order, even for jobs right next door.</td></tr>
+            <tr><td data-l="File"><span class="file">offer.py</span><br><span class="note">buzzing the phone</span></td><td data-l="What it does">Buzzes one hero at a time and waits for an answer.</td><td data-l="Key rule">"No" and "didn't answer in time" are treated exactly the same.</td><td data-l="Why it matters"><span class="why">A hero who was running to their phone gets the same penalty as one who said no.</span></td></tr>
+            <tr><td data-l="File"><span class="file">history.py</span><br><span class="note">the yes score</span></td><td data-l="What it does">Keeps each hero's "do you usually say yes" score.</td><td data-l="Key rule">Starts at 50, +8 for yes, −12 for no or miss, never heals by itself.</td><td data-l="Why it matters"><span class="why">One bad week can push a hero down for good.</span></td></tr>
+            <tr><td data-l="File"><span class="file">availability.py</span><br><span class="note">who's free, how far</span></td><td data-l="What it does">Works out who is free and how long they'd take to get somewhere.</td><td data-l="Key rule">Travel time is "based on the road network", so it assumes everyone drives.</td><td data-l="Why it matters">Heroes who fly may look farther away than they are. The gear team reads this file too, so changes need to be shared.</td></tr>
+            <tr><td data-l="File"><span class="file">CHANGELOG.md, README.md</span><br><span class="note">the diary</span></td><td data-l="What it does">Lists what changed in each release, and who built it.</td><td data-l="Key rule">4.2: closeness up, "yes" score down, 90 seconds cut to 60, filters remembered.</td><td data-l="Why it matters">The staff engineer built it. Ask the engineering manager when she's away.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>Did the code do what 4.2 asked for?</h2>
+      <p class="lede">There's no proper requirements document for 4.2. The closest things are one-line roadmap items, the release notes and the previous PM's handover note. Here is each one next to what the code actually does.</p>
+      <div class="scroll">
+        <table class="stack">
+          <thead><tr><th>What was asked for</th><th>Where it's written</th><th>Does the code match?</th></tr></thead>
+          <tbody>
+            <tr><td data-l="Asked for">Make closeness count more when choosing who to ask.</td><td data-l="Where">Q3 roadmap, promised for 4.2</td><td data-l="Match?"><span class="pill ok">Yes</span><br>Closeness went from 45 to 60 points.</td></tr>
+            <tr><td data-l="Asked for">Make closeness count more <i>compared with</i> "do you usually say yes".</td><td data-l="Where">Release notes and the handover note</td><td data-l="Match?"><span class="pill ok">Yes, plus a step nobody wrote down</span><br>"Usually says yes" also dropped, from 40 to 25 points. Nothing written says by how much.</td></tr>
+            <tr><td data-l="Asked for">Stop skipping a hero who is close by in favour of one forty minutes away.</td><td data-l="Where">The handover note (the reason for the change)</td><td data-l="Match?"><span class="pill part">Partly, and now the opposite for some</span><br>Closeness counts more, but distance is measured by road, so flying heroes look 26–32 minutes farther away. And a zero "yes" score now outweighs about 19 minutes of distance, so close-by heroes like Vesper get skipped again.</td></tr>
+            <tr><td data-l="Asked for">"Tune" how long a hero has to answer.</td><td data-l="Where">Q3 roadmap, promised for 4.2</td><td data-l="Match?"><span class="pill part">Yes, but the ask was too vague</span><br>It became a straight cut from 90 to 60 seconds. "Tune" didn't say longer or shorter, or how to tell if it worked.</td></tr>
+            <tr><td data-l="Asked for">Show how sure we are that a hero is really free (Availability Confidence).</td><td data-l="Where">Q3 roadmap, promised for 4.2</td><td data-l="Match?"><span class="pill no">No</span><br>Not in the code or the release notes. It was promised but never built.</td></tr>
+            <tr><td data-l="Asked for">Should the change also apply to heroes who've been turning jobs down?</td><td data-l="Where">The engineering manager's question, 14 Aug, never answered</td><td data-l="Match?"><span class="pill none">Never decided</span><br>The code treats everyone the same, and treats "didn't answer in time" the same as "no". Nobody wrote down whether that was on purpose.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hurt"><b>The bigger problem is the asks, not just the code.</b> The code does what the short roadmap lines say, except the one feature that was never built. But those lines were too thin to guide it: no target for the answer time, no numbers for the points, no way to tell if it worked, and nothing about side effects such as misses counting as refusals or scores that never heal.</p>
+    </section>
+
+    <section class="tells">
+      <div class="panel">
+        <h3>What the code tells us</h3>
+        <ul>
+          <li>The answer window got shorter, so more heroes miss calls.</li>
+          <li>Missing a call costs the same as saying no.</li>
+          <li>The score never recovers by itself, so a few misses can sink a hero for good.</li>
+          <li>Travel time assumes roads, so flying heroes look farther away than they are.</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>What the code can't tell us</h3>
+        <ul>
+          <li>Why these changes were made. There's no written reason.</li>
+          <li>How fast heroes actually answer their phones.</li>
+          <li>How the hidden travel-time math works. That part is blank in this copy.</li>
+          <li>Only the staff engineer can answer these.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>Companion to the Dispatch Interview Synthesis and Responder Profiles pages. Rook Industries is a fictional teaching scenario.</footer>
+  </div>
+</main>

@@ -51,8 +51,28 @@ Confidence rule: **High** = measured directly in the ping data, or two or more k
 - **Did the 60-second wait cause the misses?** Misses jumped on release day, when the wait was cut from 90 to 60 seconds. The ping data has no answer times, so we can't see how many answers would have landed between 60 and 90 seconds. Needs: Answer times from engineering or the phone app.
 - **Why did these four miss so many in release week?** Each missed 4–5 pings that week against at most one a week before. Their travel estimates are accurate and their areas still have work. Needs: Answer times, and anything that sets these four apart (phone, habits, shifts).
 - **Is the ranking keeping them down?** After release week they were rarely asked first, even in their own areas. The routing code takes 0.12 off for a missed or turned-down ping, adds only 0.08 for a taken one, and never resets. That would turn one bad week into a lasting drop. This is inference. Needs: Their recent-acceptance scores over time, and the staff engineer who built the ranking.
+- **Did anyone get there in time?** The estimated time to arrive rose from about 4.7 to 7.0 minutes, and to about 15 for the slowest 10%, but no arrival or outcome is recorded. Needs: On-scene timestamps and incident outcomes from engineering or support.
 - **How well does Dispatch match the closest responder to a call?** Proximity is now 60% of rank but comes from fixed travel-time estimates, not live location, and some estimates are 26–32 minutes off. Handlers complained in July about pings for jobs forty minutes away. Needs: What the estimates are based on, from the staff engineer, and a check against Security Policy 4.1 before considering live location.
 - **Is the recovery real?** Acceptance is back to 73%, but the four quiet responders got three pings between them in the last week. Needs: Acceptance reported per responder.
+
+## How long until someone gets there (estimated)
+
+No arrival time is recorded, so this estimates it: time from the callout to the ping that was taken, plus that responder's real average travel time to the callout's area. Release 4.2 weighted distance more heavily, yet the estimated time to arrive went up.
+
+| Week of | Average (min) | Slowest 10% (min) | Callouts nobody took |
+|---|---|---|---|
+| 29 Jun | 4.6 | 5.5 | 9 |
+| 6 Jul | 4.7 | 5.6 | 8 |
+| 13 Jul | 4.7 | 5.6 | 5 |
+| 20 Jul | 4.7 | 5.5 | 12 |
+| 27 Jul | 4.7 | 5.6 | 5 |
+| 3 Aug | 4.7 | 5.5 | 4 |
+| 10 Aug | 5.1 | 6.4 | 14 |
+| 17 Aug | 6.2 | 13.2 | 17 |
+| 24 Aug | 6.9 | 14.6 | 16 |
+| 31 Aug | 7.0 | 14.9 | 7 |
+
+By area, before vs from 12 Aug: Old Town 2.4 → 13.0 min, Harborside 5.4 → 13.9, Uptown 5.3 → 8.3. Most other areas changed by under half a minute; Eastgate got faster (3.7 → 2.7).
 
 ## Ping data by week
 
